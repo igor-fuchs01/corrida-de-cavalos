@@ -1,0 +1,87 @@
+/* ============================================
+   Circus Maximus - Tela inicial (pergaminho)
+   ============================================ */
+
+   @import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@600;900&family=Cormorant+Garamond:ital,wght@1,600&display=swap");
+
+   :root {
+       --tinta: #2b1a10;
+       --vermelho: #7a1f14;
+       --ouro: #d9b45a;
+       --pergaminho: #f1e3bd;
+   }
+   
+   * {
+       box-sizing: border-box;
+       margin: 0;
+       padding: 0;
+   }
+   
+   html,
+   body {
+       height: 100%;
+   }
+   
+   body {
+       min-height: 100vh;
+       display: flex;
+       flex-direction: column;
+       align-items: center;
+       /* texto na parte de cima: a cena da corrida fica embaixo */
+       justify-content: flex-start;
+       gap: 0.6rem;
+       padding: 10vh 1.5rem 2rem;
+       text-align: center;
+       color: var(--tinta);
+   
+       background:
+           url("../img/circo-maximo-pergaminho.svg") center / cover no-repeat,
+           #d9bd88;
+       background-color: #1b0f08;
+   }
+   
+   /* ---------- Titulo ---------- */
+   
+   h1 {
+       font-family: "Cinzel", "Times New Roman", serif;
+       font-weight: 900;
+       font-size: clamp(2.4rem, min(9vw, 11vh), 6rem);
+       letter-spacing: 0.08em;
+       line-height: 1.05;
+       color: var(--tinta);
+       /* brilho claro embaixo, como tinta pressionada no pergaminho */
+       text-shadow: 0 1px 0 rgba(255, 244, 210, 0.7);
+       animation: entrada 1.2s ease-out both;
+   }
+   
+   h2 {
+       font-family: "Cormorant Garamond", Georgia, serif;
+       font-style: italic;
+       font-weight: 600;
+       font-size: clamp(1.4rem, 3.5vw, 2.3rem);
+       color: var(--vermelho);
+       text-shadow: 0 1px 0 rgba(255, 244, 210, 0.6);
+   }
+   
+   /* ---------- Botao Start (placa de mosaico romano) ---------- */
+   
+   .btn-start {
+       display: inline-block;
+       margin-top: 0.8rem;
+       padding: 1.1rem 4.5rem;
+       font-family: "Cinzel", "Times New Roman", serif;
+       font-weight: 900;
+       font-size: 1.6rem;
+       letter-spacing: 0.2em;
+       text-decoration: none;
+       color: #f8edd2;
+       text-shadow: 0 2px 0 #2a0804, 0 0 10px rgba(0, 0, 0, 0.8);
+   
+       /* moldura dourada de pedrinhas, com contraste baixo para nao poluir */
+       border: 8px solid transparent;
+       border-radius: 0;
+   
+       /* camadas: luz suave + mosaico vinho + moldura dourada */
+       background-image:
+           linear-gradient(rgba(255, 240, 200, 0.10), rgba(0, 0, 0, 0.25)),
+           url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='48'%3E%3Crect width='80' height='48' fill='%233a0e08'/%3E%3Crect x='0.7' y='0.7' width='6.6' height='6.6' rx='1' fill='%238a2a1c'/%3E%3Crect x='8.7' y='0.7' width='6.6' height='6.6' rx='1' fill='%236f1b12'/%3E%3Crect x='16.7' y='0.7' width='6.6' height='6.6' rx='1' fill='%2374201a'/%3E%3Crect x='24.7' y='0.7' width='6.6' height='6.6' rx='1' fill='%236f1b12'/%3E%3Crect x='32.7' y='0.7' width='6.6' height='6.6' rx='1' fill='%2374201a'/%3E%3Crect x='40.7' y='0.7' width='6.6' height='6.6' r

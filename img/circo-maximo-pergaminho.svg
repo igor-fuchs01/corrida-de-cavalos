@@ -1,0 +1,346 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns:c2pa="http://c2pa.org/manifest">
+  <title>Corrida de bigas no Circus Maximus, desenhada em pergaminho</title>
+
+  <defs>
+    <!-- ===== FILTROS ===== -->
+
+    <!-- Borda rasgada do pergaminho -->
+    <filter id="rag" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="5" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="46" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+
+    <!-- Textura de couro/velino com relevo -->
+    <filter id="vellum" filterUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="5" seed="7" result="n"/>
+      <feDiffuseLighting in="n" lighting-color="#f0dcaa" surfaceScale="2.4" diffuseConstant="1.05">
+        <feDistantLight azimuth="45" elevation="62"/>
+      </feDiffuseLighting>
+    </filter>
+
+    <!-- Manchas amareladas e marrons do tempo -->
+    <filter id="mottle" filterUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900">
+      <feTurbulence type="fractalNoise" baseFrequency="0.008" numOctaves="3" seed="21"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.54  0 0 0 0 0.35  0 0 0 0 0.16  1.5 0 0 0 -0.4"/>
+    </filter>
+
+    <!-- Tinta desgastada: contorno tremido + falhas onde a tinta saiu -->
+    <filter id="ink" filterUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="2" result="w"/>
+      <feDisplacementMap in="SourceGraphic" in2="w" scale="3" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="4" seed="11" result="t"/>
+      <feColorMatrix in="t" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  14 0 0 0 -5.6" result="holes"/>
+      <feComposite in="d" in2="holes" operator="in"/>
+    </filter>
+
+    <filter id="blur" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="9"/></filter>
+    <filter id="blur2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="18"/></filter>
+    <filter id="soft" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="2.2"/></filter>
+
+    <!-- ===== GRADIENTES E PADROES ===== -->
+    <radialGradient id="edge" cx="0.5" cy="0.5" r="0.75">
+      <stop offset="0.5" stop-color="#5a3418" stop-opacity="0"/>
+      <stop offset="0.85" stop-color="#4a2a12" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#2e1807" stop-opacity="0.85"/>
+    </radialGradient>
+
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#241409"/>
+      <stop offset="1" stop-color="#150b05"/>
+    </linearGradient>
+
+    <!-- onda grega (friso decorativo) -->
+    <pattern id="ola" width="28" height="20" patternUnits="userSpaceOnUse">
+      <path d="M0 15 C6 15 8 5 14 5 C20 5 22 15 28 15" fill="none" stroke="#3a2412" stroke-width="2"/>
+      <circle cx="14" cy="10" r="1.6" fill="#9a3b22"/>
+    </pattern>
+
+    <!-- arcos da fachada do circo -->
+    <pattern id="arcos" x="90" y="470" width="56" height="52" patternUnits="userSpaceOnUse">
+      <path d="M8 52 V28 A20 20 0 0 1 48 28 V52" fill="#7a5632" fill-opacity="0.45" stroke="#3a2412" stroke-width="2"/>
+      <path d="M0 2 H56" stroke="#3a2412" stroke-width="2"/>
+    </pattern>
+
+    <!-- torcida -->
+    <pattern id="gente" x="90" y="448" width="11" height="9" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="4" r="2.8" fill="#d8a07a" stroke="#3a2412" stroke-width="0.8"/>
+      <circle cx="8.5" cy="5.5" r="2.6" fill="#a8321e" stroke="#3a2412" stroke-width="0.8"/>
+    </pattern>
+
+    <!-- ===== CAVALO (galope com as 4 patas no ar) ===== -->
+    <g id="legU">
+      <path d="M138 84 L176 102"/>
+      <path d="M128 88 L156 116"/>
+      <path d="M62 82 L30 108"/>
+      <path d="M76 90 L58 122"/>
+    </g>
+    <g id="legL">
+      <path d="M176 102 L212 98"/>
+      <path d="M156 116 L176 146"/>
+      <path d="M30 108 L6 130"/>
+      <path d="M58 122 L80 148"/>
+    </g>
+
+    <symbol id="cavalo" viewBox="0 0 240 160" overflow="visible">
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <use href="#legU" stroke="#2b1a10" stroke-width="14"/>
+        <use href="#legL" stroke="#2b1a10" stroke-width="9"/>
+        <use href="#legU" stroke="currentColor" stroke-width="10.5"/>
+        <use href="#legL" stroke="currentColor" stroke-width="6"/>
+      </g>
+      <g fill="#2b1a10">
+        <circle cx="214" cy="98" r="4.5"/><circle cx="178" cy="148" r="4.5"/>
+        <circle cx="4" cy="132" r="4.5"/><circle cx="82" cy="150" r="4.5"/>
+      </g>
+      <!-- cauda -->
+      <path d="M52 68 C34 60 18 66 6 86 C0 98 4 108 8 114 C14 100 28 88 54 82 Z" fill="#3a2412" fill-opacity="0.85" stroke="#2b1a10" stroke-width="1.5"/>
+      <!-- corpo -->
+      <path d="M52 70 C58 52 90 46 124 52 C148 56 160 60 164 70 C160 88 140 98 112 98 C86 98 56 92 52 70 Z" fill="currentColor" stroke="#2b1a10" stroke-width="2"/>
+      <!-- pescoco e cabeca -->
+      <path d="M146 58 C158 38 168 24 182 14 L194 18 C204 22 214 32 224 44 L218 52 C210 48 202 46 196 48 C190 58 182 70 168 82 Z" fill="currentColor" stroke="#2b1a10" stroke-width="2"/>
+      <!-- sombra da barriga -->
+      <path d="M58 80 C90 98 140 96 162 76 C148 98 100 106 58 80 Z" fill="#5a2a14" fill-opacity="0.35"/>
+      <!-- crina -->
+      <path d="M146 58 C154 40 166 24 182 14 L187 21 C175 31 163 47 157 65 Z" fill="#3a2412" fill-opacity="0.85"/>
+      <!-- orelha, olho, penacho -->
+      <path d="M184 16 L186 3 L193 14 Z" fill="currentColor" stroke="#2b1a10" stroke-width="1.5"/>
+      <circle cx="201" cy="29" r="2.2" fill="#1a0d05"/>
+      <circle cx="187" cy="9" r="4" fill="#9a3b22" stroke="#2b1a10" stroke-width="1"/>
+      <!-- arreios -->
+      <path d="M118 52 C122 70 124 84 124 96" fill="none" stroke="#7a2a16" stroke-width="3.5"/>
+      <path d="M150 62 C158 70 164 76 172 78" fill="none" stroke="#7a2a16" stroke-width="2.5"/>
+    </symbol>
+
+    <!-- roda de 8 raios -->
+    <g id="roda">
+      <circle r="30" fill="none" stroke="#2b1a10" stroke-width="9"/>
+      <circle r="30" fill="none" stroke="#9a6a34" stroke-width="5"/>
+      <g stroke="#2b1a10" stroke-width="3">
+        <line x1="-27" y1="0" x2="27" y2="0"/>
+        <line x1="-27" y1="0" x2="27" y2="0" transform="rotate(45)"/>
+        <line x1="-27" y1="0" x2="27" y2="0" transform="rotate(90)"/>
+        <line x1="-27" y1="0" x2="27" y2="0" transform="rotate(135)"/>
+      </g>
+      <circle r="7" fill="#9a6a34" stroke="#2b1a10" stroke-width="2"/>
+    </g>
+
+    <!-- biga completa. As cores dos cavalos e da tunica vem de variaveis CSS definidas em cada uso -->
+    <g id="biga">
+      <!-- poeira -->
+      <g filter="url(#blur)" fill="#8a6a3a" opacity="0.5">
+        <ellipse cx="-230" cy="146" rx="80" ry="12"/>
+        <ellipse cx="40" cy="152" rx="150" ry="10"/>
+      </g>
+
+      <!-- timao -->
+      <path d="M-100 92 L118 58" stroke="#2b1a10" stroke-width="8" fill="none"/>
+      <path d="M-100 92 L118 58" stroke="#9a6a34" stroke-width="4.5" fill="none"/>
+
+      <!-- quatro cavalos -->
+      <use href="#cavalo" x="0"  y="-2" width="240" height="160" style="color:var(--h1,#8a5a3a)"/>
+      <use href="#cavalo" x="18" y="2"  width="240" height="160" style="color:var(--h2,#e6c58a)"/>
+      <use href="#cavalo" x="36" y="6"  width="240" height="160" style="color:var(--h3,#c47a52)"/>
+      <use href="#cavalo" x="54" y="10" width="240" height="160" style="color:var(--h4,#d89a86)"/>
+
+      <!-- carro -->
+      <path d="M-205 100 L-205 50 C-205 42 -199 38 -192 38 L-120 38 C-106 38 -98 52 -100 66 L-108 100 Z" fill="#a8702e" stroke="#2b1a10" stroke-width="2.5"/>
+      <path d="M-203 62 H-102" stroke="#e0b858" stroke-width="3" fill="none"/>
+      <path d="M-203 72 H-104" stroke="#2b1a10" stroke-width="1.2" stroke-dasharray="4 4" fill="none"/>
+
+      <!-- condutor -->
+      <g transform="rotate(8 -150 100)">
+        <g stroke-linecap="round" fill="none">
+          <path d="M-160 100 L-156 74" stroke="#2b1a10" stroke-width="12"/>
+          <path d="M-146 100 L-146 74" stroke="#2b1a10" stroke-width="12"/>
+          <path d="M-160 100 L-156 74" stroke="#d8a07a" stroke-width="8"/>
+          <path d="M-146 100 L-146 74" stroke="#d8a07a" stroke-width="8"/>
+        </g>
+        <path d="M-166 76 C-170 44 -164 26 -150 20 C-136 24 -134 44 -138 76 Z" style="fill:var(--tunic,#a8321e)" stroke="#2b1a10" stroke-width="2.2"/>
+        <path d="M-166 70 H-138" stroke="#e8d28a" stroke-width="3.5"/>
+        <g stroke-linecap="round" fill="none">
+          <path d="M-140 34 L-104 54" stroke="#2b1a10" stroke-width="9.5"/>
+          <path d="M-158 32 L-170 4" stroke="#2b1a10" stroke-width="9.5"/>
+          <path d="M-140 34 L-104 54" stroke="#d8a07a" stroke-width="6"/>
+          <path d="M-158 32 L-170 4" stroke="#d8a07a" stroke-width="6"/>
+        </g>
+        <circle cx="-150" cy="8" r="11" fill="#d8a07a" stroke="#2b1a10" stroke-width="2"/>
+        <path d="M-162 7 A12 12 0 0 1 -138 7 Z" style="fill:var(--tunic,#a8321e)" stroke="#2b1a10" stroke-width="2"/>
+        <path d="M-170 4 C-190 -22 -220 -14 -236 -36" fill="none" stroke="#2b1a10" stroke-width="2"/>
+        <path d="M-236 -36 C-244 -28 -240 -20 -248 -16" fill="none" stroke="#2b1a10" stroke-width="1.2"/>
+      </g>
+
+      <!-- roda -->
+      <use href="#roda" x="-152" y="122"/>
+
+      <!-- redeas -->
+      <path d="M-104 54 C20 36 140 30 206 28" fill="none" stroke="#2b1a10" stroke-width="1.3"/>
+      <path d="M-104 54 C40 50 160 46 244 40" fill="none" stroke="#2b1a10" stroke-width="1.3"/>
+    </g>
+
+    <!-- tres cones (metae) nas pontas da spina -->
+    <g id="meta">
+      <path d="M-44 0 C-44 -10 -30 -13 0 -13 C30 -13 44 -10 44 0 Z" fill="#a8702e" stroke="#2b1a10" stroke-width="2"/>
+      <path d="M-31 -6 L-25 -58 L-17 -58 L-11 -6 Z" fill="#c08a3e" stroke="#2b1a10" stroke-width="2"/>
+      <path d="M-9 -8 L-4 -76 L4 -76 L9 -8 Z" fill="#c08a3e" stroke="#2b1a10" stroke-width="2"/>
+      <path d="M11 -6 L17 -58 L25 -58 L31 -6 Z" fill="#c08a3e" stroke="#2b1a10" stroke-width="2"/>
+      <g fill="#e0b858" stroke="#2b1a10" stroke-width="1.5">
+        <circle cx="-21" cy="-62" r="5"/><circle cx="0" cy="-80" r="5"/><circle cx="21" cy="-62" r="5"/>
+      </g>
+    </g>
+
+    <path id="golfinho" d="M0 12 C4 -4 18 -6 24 4 L30 0 L28 10 C20 18 6 18 0 12 Z"/>
+  </defs>
+
+  <!-- ===== FUNDO (mesa escura) ===== -->
+  <rect width="1600" height="900" fill="url(#bg)"/>
+
+  <!-- ===== PERGAMINHO ===== -->
+  <mask id="torn" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900">
+    <rect x="20" y="20" width="1560" height="860" fill="#fff" filter="url(#rag)"/>
+  </mask>
+
+  <g mask="url(#torn)">
+    <!-- base e manchas -->
+    <rect width="1600" height="900" filter="url(#vellum)"/>
+    <rect width="1600" height="900" filter="url(#mottle)" style="mix-blend-mode:multiply"/>
+
+    <g filter="url(#blur2)" style="mix-blend-mode:multiply">
+      <ellipse cx="1320" cy="250" rx="160" ry="110" fill="#8a5a2a" opacity="0.28"/>
+      <ellipse cx="260" cy="400" rx="210" ry="90" fill="#8a5a2a" opacity="0.2"/>
+      <ellipse cx="820" cy="870" rx="520" ry="70" fill="#6a4020" opacity="0.3"/>
+      <ellipse cx="120" cy="120" rx="170" ry="120" fill="#6a4020" opacity="0.25"/>
+    </g>
+    <circle cx="1320" cy="250" r="112" fill="none" stroke="#6a4020" stroke-width="5" opacity="0.28" filter="url(#soft)"/>
+
+    <!-- ===== DESENHO A TINTA ===== -->
+    <g filter="url(#ink)" opacity="0.93">
+
+      <!-- molduras -->
+      <rect x="56" y="56" width="1488" height="788" fill="none" stroke="#3a2412" stroke-width="3.5"/>
+      <rect x="64" y="64" width="1472" height="772" fill="none" stroke="#3a2412" stroke-width="1.3"/>
+      <rect x="66" y="68" width="1468" height="20" fill="url(#ola)"/>
+      <rect x="66" y="812" width="1468" height="20" fill="url(#ola)"/>
+      <g fill="#e8d28a" stroke="#3a2412" stroke-width="2">
+        <rect x="56" y="56" width="30" height="30"/><rect x="1514" y="56" width="30" height="30"/>
+        <rect x="56" y="814" width="30" height="30"/><rect x="1514" y="814" width="30" height="30"/>
+      </g>
+      <g fill="#9a3b22" stroke="#3a2412" stroke-width="1.5">
+        <circle cx="71" cy="71" r="6"/><circle cx="1529" cy="71" r="6"/>
+        <circle cx="71" cy="829" r="6"/><circle cx="1529" cy="829" r="6"/>
+      </g>
+
+      <!-- fachada do circo: torcida + arcos -->
+      <rect x="90" y="448" width="1420" height="22" fill="url(#gente)"/>
+      <path d="M90 446 H1510 M90 470 H1510" stroke="#3a2412" stroke-width="3"/>
+      <rect x="90" y="470" width="1420" height="52" fill="url(#arcos)"/>
+      <path d="M90 522 H1510" stroke="#3a2412" stroke-width="3"/>
+      <g stroke="#3a2412" stroke-width="3">
+        <line x1="200" y1="408" x2="200" y2="446"/><line x1="560" y1="412" x2="560" y2="446"/>
+        <line x1="1020" y1="406" x2="1020" y2="446"/><line x1="1400" y1="410" x2="1400" y2="446"/>
+      </g>
+      <g fill="#a8321e" stroke="#3a2412" stroke-width="1.5">
+        <path d="M200 408 L238 418 L200 430 Z"/><path d="M560 412 L598 422 L560 434 Z"/>
+        <path d="M1020 406 L1058 416 L1020 428 Z"/><path d="M1400 410 L1438 420 L1400 432 Z"/>
+      </g>
+
+      <!-- chao da pista (linha de areia) -->
+      <path d="M80 808 C400 800 1200 800 1520 808" fill="none" stroke="#3a2412" stroke-opacity="0.5" stroke-width="2" stroke-dasharray="10 7"/>
+      <path d="M80 548 C400 544 1200 544 1520 548" fill="none" stroke="#3a2412" stroke-opacity="0.4" stroke-width="2" stroke-dasharray="10 7"/>
+
+      <!-- pista de tras: bigas distantes -->
+      <use href="#biga" transform="translate(250 532) scale(0.45)" style="--h1:#8a5a3a;--h2:#e6c58a;--h3:#c47a52;--h4:#d89a86;--tunic:#2f5f8f"/>
+      <use href="#biga" transform="translate(1330 534) scale(0.42)" style="--h1:#c47a52;--h2:#d89a86;--h3:#8a5a3a;--h4:#e6c58a;--tunic:#4f7a3a"/>
+
+      <!-- spina -->
+      <rect x="434" y="598" width="732" height="8" fill="#e0c78d" stroke="#2b1a10" stroke-width="2"/>
+      <rect x="440" y="606" width="720" height="32" fill="#c9a468" stroke="#2b1a10" stroke-width="2.5"/>
+      <path d="M440 624 H1160" stroke="#8a5a2a" stroke-width="2" stroke-dasharray="6 5"/>
+      <use href="#meta" x="440" y="604"/>
+      <use href="#meta" x="1160" y="604"/>
+
+      <!-- obelisco -->
+      <path d="M786 604 L794 476 L806 476 L814 604 Z" fill="#b5603a" stroke="#2b1a10" stroke-width="2.5"/>
+      <path d="M794 476 L800 454 L806 476 Z" fill="#d9a93a" stroke="#2b1a10" stroke-width="2"/>
+      <g stroke="#2b1a10" stroke-width="1.6" fill="none">
+        <path d="M797 496 h6 M797 512 h6 M797 528 h6 M797 544 h6 M797 560 h6 M797 576 h6"/>
+        <circle cx="800" cy="504" r="2"/><circle cx="800" cy="536" r="2"/><circle cx="800" cy="568" r="2"/>
+      </g>
+
+      <!-- colunas com estatuas da vitoria -->
+      <g fill="#d8c08a" stroke="#2b1a10" stroke-width="2">
+        <rect x="728" y="562" width="14" height="42"/><rect x="723" y="556" width="24" height="8"/>
+        <rect x="858" y="562" width="14" height="42"/><rect x="853" y="556" width="24" height="8"/>
+      </g>
+      <g fill="#e0b858" stroke="#2b1a10" stroke-width="1.5">
+        <circle cx="735" cy="546" r="7"/><circle cx="865" cy="546" r="7"/>
+      </g>
+
+      <!-- marcador de voltas: 7 ovos -->
+      <g stroke="#2b1a10" stroke-width="2">
+        <rect x="540" y="570" width="6" height="34" fill="#a8702e"/>
+        <rect x="694" y="570" width="6" height="34" fill="#a8702e"/>
+        <rect x="540" y="566" width="160" height="6" fill="#c08a3e"/>
+        <g fill="#efe2bd">
+          <ellipse cx="558" cy="556" rx="7" ry="9"/><ellipse cx="579" cy="556" rx="7" ry="9"/>
+          <ellipse cx="600" cy="556" rx="7" ry="9"/><ellipse cx="621" cy="556" rx="7" ry="9"/>
+          <ellipse cx="642" cy="556" rx="7" ry="9"/><ellipse cx="663" cy="556" rx="7" ry="9"/>
+          <ellipse cx="684" cy="556" rx="7" ry="9"/>
+        </g>
+      </g>
+
+      <!-- marcador de voltas: 7 golfinhos -->
+      <g stroke="#2b1a10" stroke-width="2">
+        <rect x="900" y="570" width="6" height="34" fill="#a8702e"/>
+        <rect x="1054" y="570" width="6" height="34" fill="#a8702e"/>
+        <rect x="900" y="566" width="160" height="6" fill="#c08a3e"/>
+        <g fill="#7d96a0" stroke-width="1.6">
+          <use href="#golfinho" x="906"  y="548"/><use href="#golfinho" x="926"  y="548"/>
+          <use href="#golfinho" x="946"  y="548"/><use href="#golfinho" x="966"  y="548"/>
+          <use href="#golfinho" x="986"  y="548"/><use href="#golfinho" x="1006" y="548"/>
+          <use href="#golfinho" x="1026" y="548"/>
+        </g>
+      </g>
+
+      <!-- pista da frente: bigas em corrida -->
+      <use href="#biga" transform="translate(1160 640) scale(0.85)" style="--h1:#9a6a46;--h2:#d89a86;--h3:#e6c58a;--h4:#c47a52;--tunic:#efe6cf"/>
+      <use href="#biga" transform="translate(290 652) scale(0.95)" style="--h1:#8a5a3a;--h2:#e6c58a;--h3:#c47a52;--h4:#d89a86;--tunic:#a8321e"/>
+      <use href="#biga" transform="translate(770 662) scale(0.95)" style="--h1:#c47a52;--h2:#d89a86;--h3:#8a5a3a;--h4:#e6c58a;--tunic:#2f5f8f"/>
+    </g>
+
+    <!-- ===== ENVELHECIMENTO POR CIMA ===== -->
+    <!-- dobras -->
+    <g fill="none" filter="url(#soft)" style="mix-blend-mode:multiply">
+      <path d="M800 20 C796 300 806 600 800 880" stroke="#5a3418" stroke-width="3.5" opacity="0.35"/>
+      <path d="M20 450 C500 446 1100 454 1580 450" stroke="#5a3418" stroke-width="3.5" opacity="0.3"/>
+    </g>
+    <g fill="none" filter="url(#soft)">
+      <path d="M804 20 C800 300 810 600 804 880" stroke="#fff2cc" stroke-width="2" opacity="0.35"/>
+      <path d="M20 454 C500 450 1100 458 1580 454" stroke="#fff2cc" stroke-width="2" opacity="0.3"/>
+    </g>
+
+    <!-- rachaduras finas -->
+    <g fill="none" stroke="#4a2a12" stroke-width="1.3" stroke-linecap="round" opacity="0.5">
+      <path d="M1210 40 l14 24 l-8 18 l12 22 l-4 16"/>
+      <path d="M240 880 l-10 -26 l12 -18 l-6 -24"/>
+      <path d="M30 600 l24 6 l16 -10 l22 8"/>
+      <path d="M1580 700 l-26 -4 l-14 12 l-20 -6"/>
+    </g>
+
+    <!-- pontinhos de oxidacao (foxing) -->
+    <g fill="#6a4020" style="mix-blend-mode:multiply">
+      <circle cx="150" cy="230" r="3" opacity="0.4"/><circle cx="188" cy="262" r="1.6" opacity="0.5"/>
+      <circle cx="430" cy="160" r="2.2" opacity="0.4"/><circle cx="520" cy="300" r="4.5" opacity="0.28"/>
+      <circle cx="610" cy="210" r="1.8" opacity="0.5"/><circle cx="700" cy="130" r="2.6" opacity="0.35"/>
+      <circle cx="940" cy="290" r="3.4" opacity="0.32"/><circle cx="1010" cy="170" r="1.7" opacity="0.5"/>
+      <circle cx="1130" cy="330" r="2.4" opacity="0.4"/><circle cx="1440" cy="190" r="3.8" opacity="0.3"/>
+      <circle cx="1490" cy="380" r="1.9" opacity="0.5"/><circle cx="1380" cy="420" r="2.8" opacity="0.35"/>
+      <circle cx="90" cy="520" r="2.4" opacity="0.4"/><circle cx="130" cy="700" r="3.6" opacity="0.3"/>
+      <circle cx="1500" cy="560" r="3" opacity="0.38"/><circle cx="1470" cy="780" r="2" opacity="0.5"/>
+      <circle cx="560" cy="780" r="1.6" opacity="0.5"/><circle cx="1100" cy="830" r="2.6" opacity="0.36"/>
+      <circle cx="350" cy="110" r="1.5" opacity="0.5"/><circle cx="880" cy="100" r="2" opacity="0.4"/>
+    </g>
+
+    <!-- bordas queimadas / escurecidas -->
+    <rect width="1600" height="900" fill="url(#edge)" style="mix-blend-mode:multiply"/>
+  </g>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTphYTQxYTRkZi05YTUxLTRjYzgtYjNkZS1iYmJmMWMwZTY5YjkAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaF9bX6EujrctEz75E+qLyjsAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDoxNWVkNmZiZC1iOTFjLTQ4YjAtODAyMy01YzVlYzQ2ODdjNmZscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoz7PyjJ/KbRJEBfBWa+g+LQAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggcoRARuR2jEnNZgImv8DealyirVyjcQ3uaPl6Jmg/DoukZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaLiq95p64xAETO4CGo6NSVkAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIAuu3p1r9UEg6DHOJGevjh1JqROgqbuIEHcNmlGkfqlIZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GUxPZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmFhNDFhNGRmLTlhNTEtNGNjOC1iM2RlLWJiYmYxYzBlNjliOS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjY3MWFjMTc3LWNmMmEtNDc2MS1hNDAzLTE3MjkyMzY1MTliZHJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCByhEBG5HaMSc1mAia/wN5qXKKtXKNxDe5o+XomaD8Oi6JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggOWA1qMj1JndQmQE60itJMg5rcVrPcUAcvzYh/H++peWiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgg/S8Davkwqf3AnqaBbq7azc2uAUqsQY8q369KO69XNVt0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQMZkkd3nPvJpiXrfpZhFOhu4xShh+lfScO2qJ+njY1qO2O2nRVjUWxUDlywD5aVhA5bNT7B6dyiRQJAx/9bZORI=</c2pa:manifest></metadata></svg>
