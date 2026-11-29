@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Circus Maximus - Configuração da Corrida</title>
+    <link rel="stylesheet" href="css/corrida_cavalo.css">
+</head>
+<body>
+    <h1>Circus Maximus</h1>
+    <h2>Preparação do Turfe</h2>
+
+    <!-- Container principal da tela de inputs (pronto para o Ronaldo estilizar no CSS) -->
+    <div id="container_inputs" class="painel-inputs">
+        <div class="campo-grupo">
+            <label for="input_qtd_cavalos">Quantidade de Cavalos (2 a 6):</label><br>
+            <input
+                type="number"
+                id="input_qtd_cavalos"
+                min="2"
+                max="6"
+                placeholder="Ex: 3"
+                oninput="gerarCamposNomes()"
+            >
+        </div>
+
+        <br>
+
+        <div class="campo-grupo">
+            <label for="input_qtd_voltas">Tamanho do Turfe (Quantidade de Voltas):</label><br>
+            <input
+                type="number"
+                id="input_qtd_voltas"
+                min="1"
+                placeholder="Ex: 7"
+            >
+        </div>
+
+        <br>
+
+        <!-- Div onde os inputs com o nome de cada cavalo serão gerados dinamicamente -->
+        <div id="div_nomes_cavalos"></div>
+
+        <br>
+
+        <!-- Div para exibir avisos e mensagens de erro da validação -->
+        <div id="div_mensagem"></div>
+
+        <br>
+
+        <!-- Botão para validar tudo, salvar e ir para a tela de aposta -->
+        <button type="button" class="btn-start" onclick="confirmarInputs()">
+            AVANÇAR PARA APOSTAS
+        </button>
+    </div>
+
+    <script>
+        /* =====================================================================
+           LÓGICA DA TELA DE INPUTS (Responsável: Gabriel)
+           =====================================================================
+           Dados salvos no localStorage ao final desta tela para o grupo usar:
+           - localStorage.getItem("qtdCavalos")   -> Número de cavalos (2 a 6)
+           - localStorage.getItem("qtdVoltas")    -> Número de voltas (>= 1)
+           - JSON.parse(localStorage.getItem("listaCavalos")) -> Vetor com os nomes
+           ===================================================================== */
+
+        // Vetor global que guardará os nomes de todos os cavalos participantes
+        var listaCavalos = [];
+
+        // 1. Função chamada automaticamente quando o usuário digita a quantidade de cavalos
+        function gerarCamposNomes() {
+            var qtdCavalos = Number(input_qtd_cavalos.value);
+
+            // Limpa os campos anteriores e mensagens antigas antes de recriar
+            div_nomes_cavalos.innerHTML = "";
+            div_mensagem.innerHTML = "";
+
+            // Se o campo estiver vazio, apenas não mostra nada ainda
+            if (input_qtd_cavalos.value == "") {
+                return;
+            }
+
+            // Regra: Pelo menos 2 cavalos e no máximo 6 cavalos (e número inteiro)
+            if (qtdCavalos < 2 || qtdCavalos > 6 || qtdCavalos % 1 != 0) {
+                div_mensagem.innerHTML = "A quantidade de cavalos deve ser entre 2 e 6!";
+            } else {
+                // Laço de repetição para criar 1 input de texto para cada cavalo
+                for (var contador = 1; contador <= qtdCavalos; contador++) {
+                    div_nomes_cavalos.innerHTML += `
+                        <div class="campo-cavalo">
+                            <label for="input_nome_cavalo_${contador}">Nome do Cavalo 0${contador}:</label><br>
+                            <input
+                                type="text"
+                                id="input_nome_cavalo_${contador}"
+                                placeholder="Digite o nome do Cavalo 0${contador}"
+                            >
+                        </div>
+                        <br>
+                    `;
+                }
+            }
+        }
+
+        // 2. Função chamada ao clicar no botão "AVANÇAR PARA APOSTAS"
+        function confirmarInputs() {
+            var qtdCavalos = Number(input_qtd_cavalos.value);
+            var qtdVoltas = Number(input_qtd_voltas.value);
+
+            div_mensagem.innerHTML = "";
+
+            // Validação 1: Quantidade de cavalos (entre 2 e 6, inteiro)
+            if (input_qtd_cavalos.value == "" || qtdCavalos < 2 || qtdCavalos > 6 || qtdCavalos % 1 != 0) {
+                div_mensagem.innerHTML = "Erro: Informe uma quantidade válida de cavalos (mínimo 2 e máximo 6)!";
+                return;
+            }
+
+            // Validação 2: Tamanho do Turfe / Quantidade de voltas (número inteiro positivo)
+            if (input_qtd_voltas.value == "" || qtdVoltas < 1 || qtdVoltas % 1 != 0) {
+                div_mensagem.innerHTML = "Erro: A quantidade de voltas deve ser um número positivo (mínimo 1 volta)!";
+                return;
+            }
+
+            // Caso por algum motivo os campos de nome ainda não tenham sido gerados, gera agora
+            if (div_nomes_cavalos.innerHTML == "") {
+                gerarCamposNomes();
+            }
+
+            // Reinicia o vetor de cavalos para coletar os nomes digitados
+            listaCavalos = [];
+
+            // Validação 3: Percorre cada campo de nome gerado para validar e guardar no vetor
+            for (var contador = 1; contador <= qtdCavalos; contador++) {
+                var campoCavalo = document.getElementById(`input_nome_cavalo_${contador}`);
+                var nomeDigitado = campoCavalo.value.trim();
+
+                // Verifica se o nome está vazio
+                if (nomeDigitado == "") {
+                    div_mensagem.innerHTML = `Erro: Preencha o nome do Cavalo 0${contador}!`;
+                    return;
+                }
+
+                // Verifica se o nome já foi cadastrado em outro cavalo (evita nomes duplicados)
+                for (var indice = 0; indice < listaCavalos.length; indice++) {
+                    if (listaCavalos[indice].toLowerCase() == nomeDigitado.toLowerCase()) {
+                        div_mensagem.innerHTML = `Erro: O nome "${nomeDigitado}" está repetido! Escolha nomes diferentes para cada cavalo.`;
+                        return;
+                    }
+                }
+
+                // Adiciona o nome validado no vetor de cavalos
+                listaCavalos.push(nomeDigitado);
+            }
+
+            // Salva os dados no localStorage para as próximas telas (Aposta, Corrida e Pódio)
+            localStorage.setItem("qtdCavalos", qtdCavalos);
+            localStorage.setItem("qtdVoltas", qtdVoltas);
+            localStorage.setItem("listaCavalos", JSON.stringify(listaCavalos));
+
+            // Redireciona para a tela de aposta (responsabilidade do Zanee)
+            window.location.href = "aposta.html";
+        }
+    </script>
+</body>
+</html>
