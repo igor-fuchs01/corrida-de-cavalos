@@ -2,7 +2,7 @@
    Circus Maximus - Tela inicial (pergaminho)
    ============================================ */
 
-   @import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@600;900&family=Cormorant+Garamond:ital,wght@1,600&display=swap");
+   @import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&display=swap");
 
    :root {
        --tinta: #2b1a10;
@@ -132,5 +132,443 @@
    
        .btn-start {
            transition: none;
+       }
+
+       .campo-cavalo {
+           animation: none;
+       }
+   }
+
+   /* ============================================================
+      Tela de Inputs (inputs.html) - Layout Medieval em 2 Colunas
+      Esquerda: Parametros dos cavalos / corrida
+      Direita:  Pergaminho / Lista de inscricao dos cavalos
+      ============================================================ */
+
+   body:has(.painel-inputs) {
+       padding: clamp(1.2rem, 3.2vh, 2.4rem) 1.5rem 2.2rem;
+       gap: 0.35rem;
+       background-attachment: fixed;
+   }
+
+   body:has(.painel-inputs) h1 {
+       font-size: clamp(2rem, 4.4vw, 3.3rem);
+   }
+
+   body:has(.painel-inputs) h2 {
+       font-size: clamp(1.15rem, 2.1vw, 1.6rem);
+       margin-bottom: 0.35rem;
+   }
+
+   /* ---------- Grid Principal (Esquerda: Inputs | Direita: Lista) ---------- */
+
+   .painel-inputs {
+       width: min(100%, 940px);
+       margin-top: 0.25rem;
+       display: grid;
+       grid-template-columns: minmax(270px, 0.92fr) minmax(320px, 1.15fr);
+       grid-template-rows: 3.25rem auto auto 1fr auto auto;
+       column-gap: 1.6rem;
+       row-gap: 0;
+       align-items: start;
+       text-align: left;
+   }
+
+   /* Remove quebras de linha brutas (<br>) para o Grid controlar o espacamento */
+   .painel-inputs > br,
+   .campo-grupo br,
+   #div_nomes_cavalos > br,
+   .campo-cavalo br {
+       display: none;
+   }
+
+   /* ---------- Coluna da Esquerda: Moldura Medieval dos Inputs ---------- */
+
+   .painel-inputs::before {
+       content: "❖ Parâmetros dos Cavalos";
+       grid-column: 1;
+       grid-row: 1 / 4;
+       align-self: stretch;
+       z-index: 0;
+       pointer-events: none;
+
+       padding: 0.78rem 1.25rem 0;
+       font-family: "Cinzel", "Times New Roman", serif;
+       font-weight: 700;
+       font-size: 0.92rem;
+       letter-spacing: 0.09em;
+       text-transform: uppercase;
+       color: #f8edd2;
+       text-shadow: 0 2px 3px rgba(0, 0, 0, 0.65);
+
+       background:
+           linear-gradient(
+               180deg,
+               #6e1c12 0,
+               #4b110a calc(3.25rem - 7px),
+               #d9b45a calc(3.25rem - 7px),
+               #b8912f calc(3.25rem - 5px),
+               rgba(245, 232, 199, 0.95) calc(3.25rem - 5px),
+               rgba(230, 208, 159, 0.95) 100%
+           );
+       border: 2px solid #2b1a10;
+       border-top: 5px solid #3a2010;
+       border-bottom: 5px solid #3a2010;
+       box-shadow:
+           inset 0 0 0 2px rgba(217, 180, 90, 0.65),
+           inset 0 0 22px rgba(90, 52, 24, 0.16),
+           0 10px 24px rgba(27, 15, 8, 0.44);
+   }
+
+   .painel-inputs > .campo-grupo {
+       grid-column: 1;
+       position: relative;
+       z-index: 1;
+   }
+
+   .painel-inputs > .campo-grupo:nth-of-type(1) {
+       grid-row: 2;
+       margin: 1.15rem 1.25rem 0.55rem;
+   }
+
+   .painel-inputs > .campo-grupo:nth-of-type(2) {
+       grid-row: 3;
+       margin: 0.55rem 1.25rem 1.35rem;
+   }
+
+   .campo-grupo label {
+       display: block;
+       margin-bottom: 0.45rem;
+       font-family: "Cinzel", "Times New Roman", serif;
+       font-weight: 700;
+       font-size: 0.82rem;
+       letter-spacing: 0.05em;
+       text-transform: uppercase;
+       color: var(--tinta);
+       text-shadow: 0 1px 0 rgba(255, 248, 225, 0.7);
+   }
+
+   .campo-grupo label::before {
+       content: "✦ ";
+       color: var(--vermelho);
+   }
+
+   /* Inputs medievais talhados em pergaminho e bronze */
+   .campo-grupo input {
+       width: 100%;
+       padding: 0.72rem 0.95rem;
+       font-family: "Cinzel", Georgia, serif;
+       font-weight: 700;
+       font-size: 1.08rem;
+       color: var(--tinta);
+       background: linear-gradient(180deg, #e3cb97 0%, #f7ebd0 38%, #f0e0b7 100%);
+       border: 2px solid #5a381e;
+       border-left: 5px solid var(--vermelho);
+       border-radius: 2px;
+       box-shadow:
+           inset 0 2px 4px rgba(43, 26, 16, 0.22),
+           inset 0 0 0 1px rgba(217, 180, 90, 0.4),
+           0 1px 0 rgba(255, 248, 226, 0.75);
+       transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+   }
+
+   .campo-grupo input::placeholder {
+       font-family: "Cormorant Garamond", Georgia, serif;
+       font-style: italic;
+       font-weight: 600;
+       font-size: 1.08rem;
+       color: rgba(74, 44, 23, 0.58);
+   }
+
+   .campo-grupo input:hover {
+       border-color: var(--vermelho);
+       background: linear-gradient(180deg, #ead5a7 0%, #fbf2dd 40%, #f4e6c3 100%);
+   }
+
+   .campo-grupo input:focus {
+       outline: none;
+       border-color: var(--vermelho);
+       border-left-color: #b88628;
+       background: #fcf4e1;
+       box-shadow:
+           inset 0 2px 4px rgba(43, 26, 16, 0.14),
+           0 0 0 3px rgba(217, 180, 90, 0.58),
+           0 4px 12px rgba(43, 26, 16, 0.22);
+   }
+
+   .campo-grupo input::-webkit-inner-spin-button {
+       opacity: 0.75;
+       cursor: pointer;
+       filter: sepia(0.85) hue-rotate(-15deg) saturate(1.4);
+   }
+
+   /* ---------- Coluna da Direita: Pergaminho / Lista para Adicionar ---------- */
+
+   #div_nomes_cavalos {
+       grid-column: 2;
+       grid-row: 1 / 5;
+       width: 100%;
+       min-height: 274px;
+       display: flex;
+       flex-direction: column;
+       counter-reset: cavalo;
+
+       background:
+           linear-gradient(180deg, rgba(246, 234, 203, 0.96) 0%, rgba(232, 211, 164, 0.96) 100%);
+       border: 2px solid #2b1a10;
+       border-top: 5px solid #3a2010;
+       border-bottom: 5px solid #3a2010;
+       box-shadow:
+           inset 0 0 0 2px rgba(217, 180, 90, 0.68),
+           inset 0 0 26px rgba(90, 52, 24, 0.18),
+           0 10px 24px rgba(27, 15, 8, 0.44);
+   }
+
+   /* Cabecalho da lista medieval */
+   #div_nomes_cavalos::before {
+       content: "✦ Lista de Cavalos — Inscrição";
+       min-height: calc(3.25rem - 5px);
+       display: flex;
+       align-items: center;
+       padding: 0 1.25rem;
+       font-family: "Cinzel", "Times New Roman", serif;
+       font-weight: 700;
+       font-size: 0.92rem;
+       letter-spacing: 0.09em;
+       text-transform: uppercase;
+       color: #f8edd2;
+       text-shadow: 0 2px 3px rgba(0, 0, 0, 0.65);
+       background: linear-gradient(180deg, #6e1c12 0%, #4b110a 100%);
+       border-bottom: 2px solid #d9b45a;
+       box-shadow:
+           inset 2px 2px 0 rgba(217, 180, 90, 0.68),
+           inset -2px 0 0 rgba(217, 180, 90, 0.68);
+   }
+
+   /* Estado vazio da lista (antes de digitar a quantidade de 2 a 6) */
+   #div_nomes_cavalos:empty::after {
+       content: "Informe a quantidade de cavalos à esquerda (2 a 6) para abrir os espaços da lista de inscrição...";
+       flex: 1;
+       display: grid;
+       place-items: center;
+       margin: 0.85rem 1.15rem 1rem;
+       padding: 1.4rem 1.2rem;
+       text-align: center;
+       font-family: "Cormorant Garamond", Georgia, serif;
+       font-style: italic;
+       font-weight: 600;
+       font-size: 1.2rem;
+       line-height: 1.4;
+       color: rgba(58, 34, 18, 0.78);
+       border: 1px dashed rgba(90, 56, 30, 0.45);
+       background:
+           repeating-linear-gradient(
+               180deg,
+               transparent 0,
+               transparent 31px,
+               rgba(90, 56, 30, 0.12) 31px,
+               rgba(90, 56, 30, 0.12) 32px
+           );
+   }
+
+   /* Cada linha da lista de cavalos */
+   .campo-cavalo {
+       counter-increment: cavalo;
+       display: grid;
+       grid-template-columns: 2.3rem 1fr;
+       column-gap: 0.8rem;
+       row-gap: 0.16rem;
+       align-items: center;
+       margin: 0 0.85rem;
+       padding: 0.58rem 0.65rem;
+       border-bottom: 1px dashed rgba(74, 44, 23, 0.36);
+       border-radius: 3px;
+       transition: background-color 0.2s ease;
+       animation: surgirItemLista 0.26s ease-out both;
+   }
+
+   .campo-cavalo:nth-of-type(1) { margin-top: 0.45rem; animation-delay: 0.02s; }
+   .campo-cavalo:nth-of-type(2) { animation-delay: 0.06s; }
+   .campo-cavalo:nth-of-type(3) { animation-delay: 0.10s; }
+   .campo-cavalo:nth-of-type(4) { animation-delay: 0.14s; }
+   .campo-cavalo:nth-of-type(5) { animation-delay: 0.18s; }
+   .campo-cavalo:nth-of-type(6) { animation-delay: 0.22s; }
+
+   .campo-cavalo:last-of-type {
+       margin-bottom: 0.6rem;
+       border-bottom: none;
+   }
+
+   .campo-cavalo:hover {
+       background-color: rgba(255, 248, 228, 0.45);
+   }
+
+   /* Destaque sutil quando o cavalo ja foi adicionado/preenchido na linha */
+   .campo-cavalo:has(input:not(:placeholder-shown)) {
+       background-color: rgba(217, 180, 90, 0.18);
+   }
+
+   /* Selo romano (I, II, III...) na esquerda de cada item da lista */
+   .campo-cavalo::before {
+       content: counter(cavalo, upper-roman);
+       grid-column: 1;
+       grid-row: 1 / 3;
+       width: 2.2rem;
+       height: 2.2rem;
+       display: grid;
+       place-items: center;
+       font-family: "Cinzel", "Times New Roman", serif;
+       font-weight: 900;
+       font-size: 0.86rem;
+       color: #f8edd2;
+       background: radial-gradient(circle at 32% 28%, #9c2d1f 0%, #68170e 70%, #4a0f08 100%);
+       border: 2px solid #d9b45a;
+       border-radius: 50%;
+       box-shadow:
+           inset 0 1px 2px rgba(255, 235, 190, 0.35),
+           0 2px 5px rgba(43, 26, 16, 0.35);
+       transition: transform 0.2s ease, box-shadow 0.2s ease;
+   }
+
+   .campo-cavalo:has(input:not(:placeholder-shown))::before {
+       box-shadow:
+           0 0 0 2px rgba(122, 31, 20, 0.35),
+           0 2px 6px rgba(43, 26, 16, 0.4);
+       transform: scale(1.04);
+   }
+
+   .campo-cavalo label {
+       grid-column: 2;
+       grid-row: 1;
+       font-family: "Cinzel", "Times New Roman", serif;
+       font-weight: 700;
+       font-size: 0.72rem;
+       letter-spacing: 0.08em;
+       text-transform: uppercase;
+       color: #5c371c;
+   }
+
+   /* Campo de adicionar o nome do cavalo na lista (com icone '+' quando vazio e '✓' quando preenchido) */
+   .campo-cavalo input {
+       grid-column: 2;
+       grid-row: 2;
+       width: 100%;
+       padding: 0.44rem 2.35rem 0.44rem 0.72rem;
+       font-family: "Cormorant Garamond", Georgia, serif;
+       font-weight: 700;
+       font-size: 1.16rem;
+       letter-spacing: 0.02em;
+       color: var(--tinta);
+
+       background-color: rgba(255, 249, 234, 0.72);
+       background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Ccircle cx='12' cy='12' r='9.5' fill='%23f3e3bc' stroke='%237a1f14' stroke-width='1.6'/%3E%3Cpath d='M12 7.5v9M7.5 12h9' stroke='%237a1f14' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+       background-repeat: no-repeat;
+       background-position: right 0.5rem center;
+       background-size: 1.25rem 1.25rem;
+
+       border: 1px solid rgba(90, 56, 30, 0.42);
+       border-bottom: 2px solid #6e4423;
+       border-radius: 2px;
+       box-shadow: inset 0 1px 3px rgba(43, 26, 16, 0.12);
+       transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+   }
+
+   .campo-cavalo input:not(:placeholder-shown) {
+       background-color: rgba(255, 251, 240, 0.92);
+       background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Ccircle cx='12' cy='12' r='9.5' fill='%237a1f14' stroke='%23d9b45a' stroke-width='1.8'/%3E%3Cpath d='M8 12.3l2.6 2.7L16.2 9' stroke='%23f8edd2' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+       border-bottom-color: var(--vermelho);
+   }
+
+   .campo-cavalo input::placeholder {
+       font-family: "Cormorant Garamond", Georgia, serif;
+       font-style: italic;
+       font-weight: 600;
+       font-size: 1.06rem;
+       color: rgba(74, 44, 23, 0.55);
+   }
+
+   .campo-cavalo input:focus {
+       outline: none;
+       background-color: #fffaf0;
+       border-color: #8c6223;
+       border-bottom-color: var(--vermelho);
+       box-shadow:
+           0 0 0 2px rgba(217, 180, 90, 0.5),
+           0 3px 8px rgba(43, 26, 16, 0.15);
+   }
+
+   /* ---------- Mensagens de Erro / Validacao ---------- */
+
+   #div_mensagem:empty {
+       display: none;
+   }
+
+   #div_mensagem {
+       grid-column: 1 / -1;
+       grid-row: 5;
+       justify-self: center;
+       width: min(100%, 700px);
+       margin-top: 0.95rem;
+       padding: 0.65rem 1.25rem;
+       text-align: center;
+       font-family: "Cormorant Garamond", Georgia, serif;
+       font-weight: 700;
+       font-size: 1.15rem;
+       letter-spacing: 0.02em;
+       color: #f8edd2;
+       background: linear-gradient(180deg, #7d2015 0%, #56120a 100%);
+       border: 2px solid #d9b45a;
+       box-shadow:
+           0 0 0 2px #2b1a10,
+           0 6px 14px rgba(27, 15, 8, 0.45);
+   }
+
+   #div_mensagem::before {
+       content: "⚜ ";
+       color: var(--ouro);
+   }
+
+   /* ---------- Botao de Confirmar (ajustado para a tela de inputs) ---------- */
+
+   .painel-inputs > .btn-start {
+       grid-column: 1 / -1;
+       grid-row: 6;
+       justify-self: center;
+       margin-top: 1.1rem;
+       padding: 0.9rem 2.8rem;
+       font-size: clamp(0.98rem, 2vw, 1.25rem);
+       letter-spacing: 0.16em;
+       cursor: pointer;
+   }
+
+   @keyframes surgirItemLista {
+       from {
+           opacity: 0;
+           transform: translateX(10px);
+       }
+       to {
+           opacity: 1;
+           transform: translateX(0);
+       }
+   }
+
+   /* ---------- Responsividade (telas menores empilham as colunas) ---------- */
+
+   @media (max-width: 720px) {
+       .painel-inputs {
+           grid-template-columns: 1fr;
+           grid-template-rows: 3.25rem auto auto auto auto auto;
+       }
+
+       #div_nomes_cavalos {
+           grid-column: 1;
+           grid-row: 4;
+           min-height: 210px;
+           margin-top: 1.2rem;
+       }
+
+       .painel-inputs > .btn-start {
+           width: 100%;
+           padding: 0.9rem 1.2rem;
        }
    }
