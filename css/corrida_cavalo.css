@@ -572,3 +572,1228 @@
            padding: 0.9rem 1.2rem;
        }
    }
+
+   /* ============================================================
+      Tela da Corrida (corrida_cavalo.html) - Hipodromo Romano
+      Em cima:  placa da volta atual (no fim: anuncio + botao do podio)
+      Meio:     pista na largura toda, uma raia por cavalo (2 a 6)
+      Embaixo:  classificacao e registro das voltas
+      ============================================================ */
+
+   /* Contrato para o JS (so trocar valores e classes, o CSS faz o resto):
+      - Cada raia: .raia > .raia-nome + .raia-trilha > .cavalo > .cavalo-galope
+        (numero romano, cor e faccao saem sozinhos pela ordem da raia)
+      - Mover o cavalo: cavalo.style.setProperty("--progresso", valor)
+        valor de 0 (largada) a 100 (encostado na chegada); fora disso e limitado
+      - Ritmo do avanco: --duracao-rodada no #container_corrida (padrao 0.8s)
+      - Marcos de volta: --total-voltas e --volta-atual no #container_corrida
+        (linha tracejada no fim de cada volta + trecho da volta atual dourado;
+        o --progresso continua sendo da corrida inteira, 0 a 100)
+      - Estados:
+        .correndo           no #container_corrida ou na .pista: liga o galope
+        .liderando          na .raia de quem esta na frente (coroa de louros)
+        .vencedor           na .raia de quem ganhou
+        .corrida-encerrada  no #container_corrida: troca a placa da volta
+                            pelo anuncio do vencedor e o botao do podio
+      - Textos: #span_volta_atual, #span_total_voltas, #span_nome_vencedor
+      - Classificacao: #ol_classificacao > li.item-classificacao[data-raia]
+      - Registro: #ol_registro_voltas > li.bloco-volta (a volta mais nova primeiro)
+          > h5.bloco-volta-titulo + ul.bloco-volta-avancos
+            > li.avanco-cavalo[data-raia] style="--avanco: N"
+              > span.avanco-nome + span.avanco-valor
+          (+ p.bloco-volta-nota opcional; .maior-avanco opcional no item)
+        --avanco-maximo no #container_corrida = avanco maximo por volta (barra cheia)
+      - data-raia="1..6" da a cor da faccao nas listas */
+
+   body:has(.painel-corrida) {
+       padding: clamp(0.9rem, 2.4vh, 2rem) 1.5rem 1.6rem;
+       gap: 0.25rem;
+       background-attachment: fixed;
+   }
+
+   body:has(.painel-corrida) h1 {
+       font-size: clamp(1.8rem, 3.6vw, 2.9rem);
+   }
+
+   body:has(.painel-corrida) h2 {
+       font-size: clamp(1.05rem, 1.8vw, 1.45rem);
+       margin-bottom: 0.2rem;
+   }
+
+   /* ---------- Grid Principal ---------- */
+
+   .painel-corrida {
+       /* ritmo e medidas da pista */
+       --duracao-rodada: 0.8s;
+       --altura-cavalo: clamp(2.6rem, 6.4vh, 4.4rem);
+       /* proporcao do desenho do cavalo (viewBox 206 x 140) */
+       --largura-cavalo: calc(var(--altura-cavalo) * 1.4714);
+       --largura-chegada: 0.9rem;
+       --largura-nome: clamp(7.5rem, 10vw, 11.5rem);
+       --altura-registro: clamp(10rem, 24vh, 19rem);
+
+       /* faccoes do circo romano (uma por raia) */
+       --faccao-vermelha: #a8321e;
+       --faccao-azul: #2f5f8f;
+       --faccao-verde: #4f7a3a;
+       --faccao-branca: #efe6cf;
+       --faccao-ouro: #c9962e;
+       --faccao-purpura: #6b2f63;
+
+       --areia: #e2c793;
+       --areia-escura: #d0ac6e;
+       --cal: #f6ecd2;
+       --cor-marco-volta: rgba(122, 31, 20, 0.6);
+
+       /* trecho da volta atual: comeca no focinho (largada) e termina antes da chegada */
+       --inicio-volta: calc(var(--largura-cavalo) + (var(--volta-atual, 0) - 1) / var(--total-voltas, 1) * (100% - var(--largura-cavalo) - var(--largura-chegada)));
+       --fim-volta: calc(var(--largura-cavalo) + var(--volta-atual, 0) / var(--total-voltas, 1) * (100% - var(--largura-cavalo) - var(--largura-chegada)));
+       --trecho-volta: linear-gradient(
+           90deg,
+           transparent var(--inicio-volta),
+           rgba(217, 180, 90, 0.42) var(--inicio-volta),
+           rgba(217, 180, 90, 0.42) var(--fim-volta),
+           transparent var(--fim-volta)
+       );
+
+       /* desenhos (traco do pergaminho, virados para a direita) */
+       --img-cavalo: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -12 206 140'%3E%3Cpath d='M46 58 C34 48 20 44 8 50 C2 54 2 60 0 68 C10 64 20 63 28 66 C36 69 42 69 46 66 Z' fill='%233a2412' stroke='%232b1a10' stroke-width='1.6'/%3E%3Cpath d='M30 56 C22 54 14 56 8 60' fill='none' stroke='%236a4426' stroke-width='1.4'/%3E%3Cpath fill-rule='evenodd' d='M44 62 C44 48 60 42 80 44 C100 46 118 44 132 48 C146 52 150 64 146 76 C142 88 128 92 110 92 C92 93 74 92 60 88 C48 84 44 74 44 62 Z M76 46 C88 43 100 43 112 46 L115 74 C102 80 88 80 73 76 Z' fill='%23b9784a' stroke='%232b1a10' stroke-width='2.2'/%3E%3Cpath d='M60 86 C80 94 116 94 140 80 C130 92 96 98 60 86 Z' fill='%235a2a14' fill-opacity='0.3'/%3E%3Cpath d='M52 54 C56 49 62 47 68 46' fill='none' stroke='%23f0c590' stroke-width='2.4' stroke-linecap='round' stroke-opacity='0.7'/%3E%3Cpath d='M64 54 C70 62 70 74 64 84' fill='none' stroke='%232b1a10' stroke-width='1.2' stroke-opacity='0.45'/%3E%3Cpath d='M98 79 L100 92' stroke='%236a3a1c' stroke-width='3.2'/%3E%3Cpath d='M76 46 C88 43 100 43 112 46 L115 74 C102 80 88 80 73 76 Z' fill='none' stroke='%232b1a10' stroke-width='2'/%3E%3Cpath d='M77 70 C90 74 102 74 113 69' fill='none' stroke='%23e0b858' stroke-width='2.2'/%3E%3Cpath d='M75 76 l-1 4 M81 77.5 l-1 4 M87 78.5 l-1 4 M93 79 l-0.5 4 M99 79 l0 4 M105 78 l0.5 4 M111 76.5 l1 4' stroke='%232b1a10' stroke-width='1.3'/%3E%3Cpath d='M122 50 C130 40 142 30 156 24 C162 21 168 19 174 20 C182 22 190 30 198 40 C202 45 202 50 198 52 C192 54 186 52 180 50 C176 52 172 56 166 62 C158 72 150 80 142 82 Z' fill='%23b9784a' stroke='%232b1a10' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M140 62 C146 52 154 44 162 38' fill='none' stroke='%23f0c590' stroke-width='2' stroke-linecap='round' stroke-opacity='0.6'/%3E%3Cpath d='M122 50 C130 38 142 28 156 22 C162 19 166 18 170 19 C160 26 150 36 142 52 C136 58 126 58 122 50 Z' fill='%233a2412' stroke='%232b1a10' stroke-width='1.4'/%3E%3Cpath d='M170 20 C173 26 172 30 168 34' fill='none' stroke='%233a2412' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M167 21 L169 7 L177 19 Z' fill='%23b9784a' stroke='%232b1a10' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M172 15 C165 4 168 -7 180 -10 C178 -2 181 6 177 16 Z' fill='none' stroke='%232b1a10' stroke-width='1.6'/%3E%3Ccircle cx='184' cy='30' r='2.8' fill='%231a0d05'/%3E%3Ccircle cx='184.9' cy='29.1' r='0.9' fill='%23f6ecd2'/%3E%3Cpath d='M198 44 C196 44 195 46 196 47' fill='none' stroke='%232b1a10' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M175 21 L188 48 M188 48 C192 46 197 44 201 44 M175 21 C179 21 184 23 187 26' fill='none' stroke='%237a2a16' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
+       --img-pernas-a: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -12 206 140'%3E%3Cpath d='M140 82 L156 98' fill='none' stroke='%232b1a10' stroke-width='14' stroke-linecap='round'/%3E%3Cpath d='M156 98 L176 98' fill='none' stroke='%232b1a10' stroke-width='10.5' stroke-linecap='round'/%3E%3Cpath d='M176 98 L186 94' fill='none' stroke='%232b1a10' stroke-width='9' stroke-linecap='round'/%3E%3Cpath d='M140 82 L156 98' fill='none' stroke='%238f5534' stroke-width='10' stroke-linecap='round'/%3E%3Cpath d='M156 98 L176 98' fill='none' stroke='%238f5534' stroke-width='6.5' stroke-linecap='round'/%3E%3Cpath d='M176 98 L186 94' fill='none' stroke='%238f5534' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='186' cy='94' r='4.4' fill='%232b1a10'/%3E%3Cpath d='M60 80 L44 94' fill='none' stroke='%232b1a10' stroke-width='14' stroke-linecap='round'/%3E%3Cpath d='M44 94 L26 98' fill='none' stroke='%232b1a10' stroke-width='10.5' stroke-linecap='round'/%3E%3Cpath d='M26 98 L16 104' fill='none' stroke='%232b1a10' stroke-width='9' stroke-linecap='round'/%3E%3Cpath d='M60 80 L44 94' fill='none' stroke='%238f5534' stroke-width='10' stroke-linecap='round'/%3E%3Cpath d='M44 94 L26 98' fill='none' stroke='%238f5534' stroke-width='6.5' stroke-linecap='round'/%3E%3Cpath d='M26 98 L16 104' fill='none' stroke='%238f5534' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='104' r='4.4' fill='%232b1a10'/%3E%3Cpath d='M134 86 L146 106' fill='none' stroke='%232b1a10' stroke-width='14' stroke-linecap='round'/%3E%3Cpath d='M146 106 L162 116' fill='none' stroke='%232b1a10' stroke-width='10.5' stroke-linecap='round'/%3E%3Cpath d='M162 116 L170 114' fill='none' stroke='%232b1a10' stroke-width='9' stroke-linecap='round'/%3E%3Cpath d='M134 86 L146 106' fill='none' stroke='%23b9784a' stroke-width='10' stroke-linecap='round'/%3E%3Cpath d='M146 106 L162 116' fill='none' stroke='%23b9784a' stroke-width='6.5' stroke-linecap='round'/%3E%3Cpath d='M162 116 L170 114' fill='none' stroke='%23b9784a' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='170' cy='114' r='4.4' fill='%232b1a10'/%3E%3Cpath d='M70 86 L60 104' fill='none' stroke='%232b1a10' stroke-width='14' stroke-linecap='round'/%3E%3Cpath d='M60 104 L46 116' fill='none' stroke='%232b1a10' stroke-width='10.5' stroke-linecap='round'/%3E%3Cpath d='M46 116 L40 124' fill='none' stroke='%232b1a10' stroke-width='9' stroke-linecap='round'/%3E%3Cpath d='M70 86 L60 104' fill='none' stroke='%23b9784a' stroke-width='10' stroke-linecap='round'/%3E%3Cpath d='M60 104 L46 116' fill='none' stroke='%23b9784a' stroke-width='6.5' stroke-linecap='round'/%3E%3Cpath d='M46 116 L40 124' fill='none' stroke='%23b9784a' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='40' cy='124' r='4.4' fill='%232b1a10'/%3E%3C/svg%3E");
+       --img-pernas-b: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -12 206 140'%3E%3Cpath d='M140 82 L150 100' fill='none' stroke='%232b1a10' stroke-width='14' stroke-linecap='round'/%3E%3Cpath d='M150 100 L140 110' fill='none' stroke='%232b1a10' stroke-width='10.5' stroke-linecap='round'/%3E%3Cpath d='M140 110 L136 118' fill='none' stroke='%232b1a10' stroke-width='9' stroke-linecap='round'/%3E%3Cpath d='M140 82 L150 100' fill='none' stroke='%238f5534' stroke-width='10' stroke-linecap='round'/%3E%3Cpath d='M150 100 L140 110' fill='none' stroke='%238f5534' stroke-width='6.5' stroke-linecap='round'/%3E%3Cpath d='M140 110 L136 118' fill='none' stroke='%238f5534' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='136' cy='118' r='4.4' fill='%232b1a10'/%3E%3Cpath d='M60 80 L78 96' fill='none' stroke='%232b1a10' stroke-width='14' stroke-linecap='round'/%3E%3Cpath d='M78 96 L88 108' fill='none' stroke='%232b1a10' stroke-width='10.5' stroke-linecap='round'/%3E%3Cpath d='M88 108 L96 114' fill='none' stroke='%232b1a10' stroke-width='9' stroke-linecap='round'/%3E%3Cpath d='M60 80 L78 96' fill='none' stroke='%238f5534' stroke-width='10' stroke-linecap='round'/%3E%3Cpath d='M78 96 L88 108' fill='none' stroke='%238f5534' stroke-width='6.5' stroke-linecap='round'/%3E%3Cpath d='M88 108 L96 114' fill='none' stroke='%238f5534' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='96' cy='114' r='4.4' fill='%232b1a10'/%3E%3Cpath d='M134 86 L136 106' fill='none' stroke='%232b1a10' stroke-width='14' stroke-linecap='round'/%3E%3Cpath d='M136 106 L128 118' fill='none' stroke='%232b1a10' stroke-width='10.5' stroke-linecap='round'/%3E%3Cpath d='M128 118 L124 126' fill='none' stroke='%232b1a10' stroke-width='9' stroke-linecap='round'/%3E%3Cpath d='M134 86 L136 106' fill='none' stroke='%23b9784a' stroke-width='10' stroke-linecap='round'/%3E%3Cpath d='M136 106 L128 118' fill='none' stroke='%23b9784a' stroke-width='6.5' stroke-linecap='round'/%3E%3Cpath d='M128 118 L124 126' fill='none' stroke='%23b9784a' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='124' cy='126' r='4.4' fill='%232b1a10'/%3E%3Cpath d='M70 86 L84 104' fill='none' stroke='%232b1a10' stroke-width='14' stroke-linecap='round'/%3E%3Cpath d='M84 104 L96 116' fill='none' stroke='%232b1a10' stroke-width='10.5' stroke-linecap='round'/%3E%3Cpath d='M96 116 L104 124' fill='none' stroke='%232b1a10' stroke-width='9' stroke-linecap='round'/%3E%3Cpath d='M70 86 L84 104' fill='none' stroke='%23b9784a' stroke-width='10' stroke-linecap='round'/%3E%3Cpath d='M84 104 L96 116' fill='none' stroke='%23b9784a' stroke-width='6.5' stroke-linecap='round'/%3E%3Cpath d='M96 116 L104 124' fill='none' stroke='%23b9784a' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='104' cy='124' r='4.4' fill='%232b1a10'/%3E%3C/svg%3E");
+       --img-manta: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -12 206 140'%3E%3Cpath d='M76 46 C88 43 100 43 112 46 L115 74 C102 80 88 80 73 76 Z'/%3E%3Cpath d='M172 15 C165 4 168 -7 180 -10 C178 -2 181 6 177 16 Z'/%3E%3C/svg%3E");
+       --img-louro: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 42'%3E%3Cpath d='M22.0 8.5 A14 14 0 0 0 30.0 34.0 A14 14 0 0 0 38.0 8.5' fill='none' stroke='%236a4a1c' stroke-width='1.6'/%3E%3Cg fill='%23d4a437' stroke='%232b1a10' stroke-width='1.1'%3E%3Cellipse cx='27.6' cy='33.8' rx='7' ry='3' transform='rotate(220 27.6 33.8)'/%3E%3Cellipse cx='23.2' cy='32.2' rx='7' ry='3' transform='rotate(239 23.2 32.2)'/%3E%3Cellipse cx='19.6' cy='29.4' rx='7' ry='3' transform='rotate(258 19.6 29.4)'/%3E%3Cellipse cx='17.1' cy='25.5' rx='7' ry='3' transform='rotate(277 17.1 25.5)'/%3E%3Cellipse cx='16.0' cy='21.0' rx='7' ry='3' transform='rotate(296 16.0 21.0)'/%3E%3Cellipse cx='16.5' cy='16.4' rx='7' ry='3' transform='rotate(315 16.5 16.4)'/%3E%3Cellipse cx='18.4' cy='12.2' rx='7' ry='3' transform='rotate(334 18.4 12.2)'/%3E%3Cellipse cx='21.6' cy='8.8' rx='7' ry='3' transform='rotate(353 21.6 8.8)'/%3E%3Cellipse cx='32.4' cy='33.8' rx='7' ry='3' transform='rotate(140 32.4 33.8)'/%3E%3Cellipse cx='36.8' cy='32.2' rx='7' ry='3' transform='rotate(121 36.8 32.2)'/%3E%3Cellipse cx='40.4' cy='29.4' rx='7' ry='3' transform='rotate(102 40.4 29.4)'/%3E%3Cellipse cx='42.9' cy='25.5' rx='7' ry='3' transform='rotate(83 42.9 25.5)'/%3E%3Cellipse cx='44.0' cy='21.0' rx='7' ry='3' transform='rotate(64 44.0 21.0)'/%3E%3Cellipse cx='43.5' cy='16.4' rx='7' ry='3' transform='rotate(45 43.5 16.4)'/%3E%3Cellipse cx='41.6' cy='12.2' rx='7' ry='3' transform='rotate(26 41.6 12.2)'/%3E%3Cellipse cx='38.4' cy='8.8' rx='7' ry='3' transform='rotate(7 38.4 8.8)'/%3E%3C/g%3E%3Cpath d='M27 34 L20 41 L27 38.5 Z M33 34 L40 41 L33 38.5 Z' fill='%237a1f14' stroke='%232b1a10' stroke-width='1'/%3E%3Ccircle cx='30' cy='34' r='3.2' fill='%237a1f14' stroke='%232b1a10' stroke-width='1.1'/%3E%3C/svg%3E");
+
+       width: min(100%, 1480px);
+       margin-top: 0.2rem;
+       display: grid;
+       grid-template-columns: 1fr auto auto 1fr;
+       grid-template-rows: auto auto auto;
+       column-gap: 1rem;
+       row-gap: 0.85rem;
+       text-align: left;
+   }
+
+   /* com menos cavalos a pista fica baixa: o registro aproveita o espaco que sobra */
+   .painel-corrida:not(:has(.raia:nth-child(5))) {
+       --altura-registro: clamp(11rem, 29vh, 24rem);
+   }
+
+   .painel-corrida:not(:has(.raia:nth-child(4))) {
+       --altura-registro: clamp(11rem, 36vh, 30rem);
+   }
+
+   .painel-corrida:not(:has(.raia:nth-child(3))) {
+       --altura-registro: clamp(11rem, 44vh, 34rem);
+   }
+
+   /* com 5 ou 6 cavalos as raias ficam mais baixas para o registro caber */
+   .painel-corrida:has(.raia:nth-child(5)) {
+       --altura-cavalo: clamp(2.4rem, 5.4vh, 3.9rem);
+   }
+
+   .painel-corrida:has(.raia:nth-child(6)) {
+       --altura-cavalo: clamp(2.2rem, 4.4vh, 3.4rem);
+   }
+
+   /* ---------- Painel base (mesma moldura da tela de inputs) ---------- */
+
+   .painel-corrida .painel {
+       grid-column: 1 / -1;
+       display: flex;
+       flex-direction: column;
+       min-width: 0;
+       background:
+           linear-gradient(180deg, rgba(245, 232, 199, 0.95) 0%, rgba(230, 208, 159, 0.95) 100%);
+       border: 2px solid #2b1a10;
+       border-top: 5px solid #3a2010;
+       border-bottom: 5px solid #3a2010;
+       box-shadow:
+           inset 0 0 0 2px rgba(217, 180, 90, 0.65),
+           inset 0 0 22px rgba(90, 52, 24, 0.16),
+           0 10px 24px rgba(27, 15, 8, 0.44);
+   }
+
+   .painel-titulo {
+       flex: none;
+       min-height: calc(3.25rem - 5px);
+       display: flex;
+       align-items: center;
+       justify-content: space-between;
+       gap: 1rem;
+       padding: 0 1.25rem;
+       font-family: "Cinzel", "Times New Roman", serif;
+       font-weight: 700;
+       font-size: 0.92rem;
+       letter-spacing: 0.09em;
+       text-transform: uppercase;
+       color: #f8edd2;
+       text-shadow: 0 2px 3px rgba(0, 0, 0, 0.65);
+       background: linear-gradient(180deg, #6e1c12 0%, #4b110a 100%);
+       border-bottom: 2px solid #d9b45a;
+       box-shadow:
+           inset 2px 2px 0 rgba(217, 180, 90, 0.68),
+           inset -2px 0 0 rgba(217, 180, 90, 0.68);
+   }
+
+   .painel-subtitulo {
+       flex: none;
+       margin-bottom: 0.25rem;
+       padding: 0.4rem 0.4rem 0.35rem;
+       font-family: "Cinzel", "Times New Roman", serif;
+       font-weight: 700;
+       font-size: 0.76rem;
+       letter-spacing: 0.09em;
+       text-transform: uppercase;
+       color: var(--vermelho);
+       border-bottom: 1px solid rgba(122, 31, 20, 0.35);
+   }
+
+   .painel-subtitulo::before {
+       content: "✦ ";
+   }
+
+   /* ---------- Placa da volta atual (mosaico com moldura dourada) ---------- */
+
+   .placa-volta {
+       grid-column: 2 / 4;
+       grid-row: 1;
+       justify-self: center;
+       display: inline-flex;
+       align-items: baseline;
+       gap: 0.6rem;
+       padding: 0.4rem 2.4rem 0.5rem;
+       font-family: "Cinzel", "Times New Roman", serif;
+       font-weight: 900;
+       color: #f8edd2;
+       text-shadow: 0 2px 0 #2a0804, 0 0 10px rgba(0, 0, 0, 0.6);
+
+       /* mesma moldura quadriculada do .btn-start, com miolo vinho liso */
+       border: 6px solid transparent;
+       background-image:
+           linear-gradient(180deg, #7d2015 0%, #4b110a 100%),
+           repeating-conic-gradient(#e2c06a 0% 25%, #b8912f 0% 50%);
+       background-size: auto, 12px 12px;
+       background-origin: padding-box, border-box;
+       background-clip: padding-box, border-box;
+       box-shadow:
+           inset 0 0 0 2px #2b1a10,
+           0 0 0 3px #2b1a10,
+           0 6px 14px rgba(43, 26, 16, 0.45);
+   }
+
+   .placa-rotulo {
+       font-size: 0.85rem;
+       letter-spacing: 0.22em;
+       text-transform: uppercase;
+       color: var(--ouro);
+   }
+
+   .placa-numero {
+       min-width: 1.2ch;
+       text-align: center;
+       font-size: clamp(1.4rem, 2.4vw, 2rem);
+       letter-spacing: 0.06em;
+       line-height: 1;
+   }
+
+   .placa-separador {
+       font-family: "Cormorant Garamond", Georgia, serif;
+       font-style: italic;
+       font-weight: 600;
+       font-size: 1.2rem;
+       color: var(--ouro);
+   }
+
+   /* ---------- Pista (hipodromo, largura toda) ---------- */
+
+   .pista {
+       grid-row: 2;
+   }
+
+   /* rotulo da chegada no lado direito do cabecalho */
+   .pista > .painel-titulo::after {
+       content: "┆ fim de volta   ·   Chegada ▸";
+       white-space: pre;
+       font-size: 0.72rem;
+       letter-spacing: 0.14em;
+       color: var(--ouro);
+   }
+
+   /* muro da pista: as raias ficam dentro dele */
+   .pista-raias {
+       display: flex;
+       flex-direction: column;
+       margin: 0.6rem 0.65rem 0.7rem;
+       counter-reset: raia;
+       border: 3px solid #3a2010;
+       box-shadow:
+           inset 0 0 0 1px rgba(217, 180, 90, 0.55),
+           0 1px 0 rgba(255, 244, 210, 0.6);
+   }
+
+   /* ---------- Raia (selo | nome + faccao | trilha de areia) ---------- */
+
+   .raia {
+       --cor-raia: var(--faccao-vermelha);
+       --cor-raia-texto: #f8edd2;
+       --nome-faccao: "Russata";
+
+       counter-increment: raia;
+       position: relative;
+       height: calc(var(--altura-cavalo) + 0.8rem);
+       display: grid;
+       grid-template-columns: 3.1rem var(--largura-nome) minmax(0, 1fr);
+       grid-template-rows: 1fr 1fr;
+       row-gap: 0.1rem;
+       /* faixa da faccao na ponta esquerda + leve tinta da cor no nome */
+       background:
+           linear-gradient(90deg, var(--cor-raia) 0 6px, transparent 6px),
+           linear-gradient(90deg, color-mix(in srgb, var(--cor-raia) 22%, transparent), transparent 85%),
+           rgba(250, 241, 216, 0.6);
+       transition: background-color 0.3s ease, opacity 0.3s ease, filter 0.3s ease;
+       animation: surgirItemLista 0.26s ease-out backwards;
+   }
+
+   /* linha tracejada entre raias, no traco do pergaminho */
+   .raia + .raia {
+       border-top: 2px dashed rgba(58, 34, 18, 0.5);
+   }
+
+   /* cor e nome da faccao: pela ordem da raia ou por data-raia nas listas */
+   .raia:nth-child(1), [data-raia="1"] { --cor-raia: var(--faccao-vermelha); --cor-raia-texto: #f8edd2;       --nome-faccao: "Russata"; }
+   .raia:nth-child(2), [data-raia="2"] { --cor-raia: var(--faccao-azul);     --cor-raia-texto: #f8edd2;       --nome-faccao: "Veneta"; }
+   .raia:nth-child(3), [data-raia="3"] { --cor-raia: var(--faccao-verde);    --cor-raia-texto: #f8edd2;       --nome-faccao: "Prasina"; }
+   .raia:nth-child(4), [data-raia="4"] { --cor-raia: var(--faccao-branca);   --cor-raia-texto: var(--tinta);  --nome-faccao: "Albata"; }
+   .raia:nth-child(5), [data-raia="5"] { --cor-raia: var(--faccao-ouro);     --cor-raia-texto: var(--tinta);  --nome-faccao: "Aurata"; }
+   .raia:nth-child(6), [data-raia="6"] { --cor-raia: var(--faccao-purpura);  --cor-raia-texto: #f8edd2;       --nome-faccao: "Purpurea"; }
+
+   .raia:nth-child(2) { animation-delay: 0.05s; }
+   .raia:nth-child(3) { animation-delay: 0.10s; }
+   .raia:nth-child(4) { animation-delay: 0.15s; }
+   .raia:nth-child(5) { animation-delay: 0.20s; }
+   .raia:nth-child(6) { animation-delay: 0.25s; }
+
+   /* selo romano (I, II, III...) na cor da faccao */
+   .raia::before {
+       content: counter(raia, upper-roman);
+       grid-column: 1;
+       grid-row: 1 / 3;
+       align-self: center;
+       justify-self: center;
+       margin-left: 4px;
+       width: 2.1rem;
+       height: 2.1rem;
+       display: grid;
+       place-items: center;
+       font-family: "Cinzel", "Times New Roman", serif;
+       font-weight: 900;
+       font-size: 0.8rem;
+       color: var(--cor-raia-texto);
+       background:
+           radial-gradient(circle at 32% 28%, rgba(255, 240, 210, 0.38) 0%, transparent 58%),
+           var(--cor-raia);
+       border: 2px solid #d9b45a;
+       border-radius: 50%;
+       box-shadow:
+           inset 0 -2px 3px rgba(43, 26, 16, 0.3),
+           0 0 0 1px #2b1a10,
+           0 2px 5px rgba(43, 26, 16, 0.35);
+       transition: transform 0.25s ease, box-shadow 0.25s ease;
+   }
+
+   .raia-nome {
+       grid-column: 2;
+       grid-row: 1;
+       align-self: end;
+       padding-right: 0.7rem;
+       overflow: hidden;
+       white-space: nowrap;
+       text-overflow: ellipsis;
+       font-family: "Cinzel", "Times New Roman", serif;
+       font-weight: 700;
+       font-size: clamp(0.8rem, 0.95vw, 1rem);
+       line-height: 1.15;
+       letter-spacing: 0.05em;
+       text-transform: uppercase;
+       color: var(--tinta);
+       text-shadow: 0 1px 0 rgba(255, 248, 225, 0.7);
+       transition: color 0.25s ease;
+   }
+
+   /* nome da faccao embaixo do nome do cavalo */
+   .raia::after {
+       content: var(--nome-faccao);
+       grid-column: 2;
+       grid-row: 2;
+       align-self: start;
+       padding-right: 0.7rem;
+       overflow: hidden;
+       white-space: nowrap;
+       text-overflow: ellipsis;
+       font-family: "Cormorant Garamond", Georgia, serif;
+       font-style: italic;
+       font-weight: 700;
+       font-size: 0.95rem;
+       line-height: 1.1;
+       color: #5c371c;
+   }
+
+   /* trilha de areia: linha de cal na largada e faixa quadriculada na chegada */
+   .raia-trilha {
+       grid-column: 3;
+       grid-row: 1 / 3;
+       position: relative;
+       overflow: hidden;
+       background:
+           var(--trecho-volta),
+           radial-gradient(rgba(90, 56, 30, 0.16) 1px, transparent 1.5px) 0 0 / 9px 7px,
+           radial-gradient(rgba(255, 244, 214, 0.4) 1px, transparent 1.5px) 4px 3px / 11px 9px,
+           linear-gradient(180deg, var(--areia) 0%, var(--areia-escura) 100%);
+       border-left: 4px solid var(--cal);
+       box-shadow:
+           -2px 0 0 #2b1a10,
+           inset 0 2px 4px rgba(58, 34, 18, 0.18);
+       transition: box-shadow 0.3s ease;
+   }
+
+   /* marcos de volta: uma linha tracejada no ponto onde cada volta termina.
+      a faixa comeca no focinho do cavalo na largada e termina na chegada,
+      e e dividida em --total-voltas partes iguais (a ultima linha e a chegada) */
+   .raia-trilha::before {
+       content: "";
+       position: absolute;
+       top: 0;
+       bottom: 0;
+       left: var(--largura-cavalo);
+       right: var(--largura-chegada);
+       background:
+           linear-gradient(to left, var(--cor-marco-volta) 0 2px, transparent 2px)
+           right top / calc(100% / var(--total-voltas, 1)) 100% repeat-x;
+       -webkit-mask: repeating-linear-gradient(180deg, #000 0 7px, transparent 7px 11px);
+       mask: repeating-linear-gradient(180deg, #000 0 7px, transparent 7px 11px);
+       pointer-events: none;
+   }
+
+   .raia-trilha::after {
+       content: "";
+       position: absolute;
+       top: 0;
+       right: 0;
+       bottom: 0;
+       width: var(--largura-chegada);
+       background: repeating-conic-gradient(#2b1a10 0% 25%, var(--cal) 0% 50%) 0 0 / 0.9rem 0.9rem;
+       box-shadow: -2px 0 0 #2b1a10;
+   }
+
+   /* ---------- Cavalo: deslocamento por --progresso ---------- */
+
+   /* O .cavalo ocupa a trilha menos a largura do cavalo e da faixa de chegada.
+      translateX em % usa a largura do proprio .cavalo, entao 100 de progresso
+      leva o focinho exatamente ate a faixa quadriculada, em qualquer tela. */
+   .cavalo {
+       --progresso: 0; /* 0 = largada, 100 = chegada */
+
+       position: absolute;
+       top: 0;
+       bottom: 0;
+       left: 0;
+       width: calc(100% - var(--largura-cavalo) - var(--largura-chegada));
+       transform: translateX(calc(clamp(0, var(--progresso), 100) * 1%));
+       transition: transform var(--duracao-rodada, 0.8s) ease-in-out;
+       pointer-events: none;
+   }
+
+   /* poeira atras das patas de tras (so durante o galope) */
+   .cavalo::before {
+       content: "";
+       position: absolute;
+       left: calc(var(--largura-cavalo) * -0.18);
+       bottom: calc(50% - var(--altura-cavalo) / 2 - 0.1rem);
+       width: calc(var(--largura-cavalo) * 0.45);
+       height: calc(var(--altura-cavalo) * 0.24);
+       background: radial-gradient(ellipse at 70% 50%, rgba(138, 106, 58, 0.6) 0%, rgba(138, 106, 58, 0) 70%);
+       opacity: 0;
+   }
+
+   /* coroa de louros acima do lombo (so em .liderando e .vencedor) */
+   .cavalo::after {
+       content: "";
+       position: absolute;
+       left: calc(var(--largura-cavalo) * 0.27);
+       top: calc(50% - var(--altura-cavalo) / 2 - var(--altura-cavalo) * 0.1);
+       width: calc(var(--altura-cavalo) * 0.64);
+       height: calc(var(--altura-cavalo) * 0.45);
+       background: var(--img-louro) center / contain no-repeat;
+       filter: drop-shadow(0 1px 0 #2b1a10);
+       opacity: 0;
+       transform: scale(0.4);
+       transition: opacity 0.3s ease, transform 0.3s ease;
+   }
+
+   /* galope: elemento interno, separado do deslocamento.
+      fundo = pernas | ::before = manta e penacho na cor da faccao | ::after = corpo */
+   .cavalo-galope {
+       position: absolute;
+       left: 0;
+       top: 50%;
+       width: var(--largura-cavalo);
+       height: var(--altura-cavalo);
+       margin-top: calc(var(--altura-cavalo) / -2);
+       background: var(--img-pernas-a) center / 100% 100% no-repeat;
+       transform-origin: 50% 90%;
+   }
+
+   .cavalo-galope::before,
+   .cavalo-galope::after {
+       content: "";
+       position: absolute;
+       inset: 0;
+   }
+
+   .cavalo-galope::before {
+       background-color: var(--cor-raia);
+       -webkit-mask: var(--img-manta) center / 100% 100% no-repeat;
+       mask: var(--img-manta) center / 100% 100% no-repeat;
+   }
+
+   .cavalo-galope::after {
+       background: var(--img-cavalo) center / 100% 100% no-repeat;
+       filter: drop-shadow(0 2px 1px rgba(43, 26, 16, 0.3));
+   }
+
+   /* galope: corpo balanca e as pernas alternam entre duas poses */
+   .correndo .cavalo-galope {
+       animation:
+           galope 0.44s ease-in-out infinite,
+           pernas 0.44s infinite;
+   }
+
+   .correndo .cavalo::before {
+       animation: poeira 0.44s ease-out infinite;
+   }
+
+   /* cada raia num tempo diferente para nao galoparem em sincronia */
+   .raia:nth-child(2) .cavalo-galope { animation-delay: -0.12s; }
+   .raia:nth-child(3) .cavalo-galope { animation-delay: -0.27s; }
+   .raia:nth-child(4) .cavalo-galope { animation-delay: -0.06s; }
+   .raia:nth-child(5) .cavalo-galope { animation-delay: -0.33s; }
+   .raia:nth-child(6) .cavalo-galope { animation-delay: -0.19s; }
+
+   /* ---------- Estado: liderando (placa vinho + louros + raia dourada) ---------- */
+
+   .raia.liderando {
+       background:
+           linear-gradient(90deg, var(--cor-raia) 0 6px, transparent 6px),
+           linear-gradient(180deg, #7d2015 0%, #4b110a 100%);
+       box-shadow: inset 0 0 0 2px #d9b45a;
+   }
+
+   .raia.liderando .raia-nome {
+       color: #f8edd2;
+       text-shadow: 0 2px 2px rgba(0, 0, 0, 0.6);
+   }
+
+   .raia.liderando::after {
+       content: "⚜ na frente · " var(--nome-faccao);
+       color: var(--ouro);
+   }
+
+   .raia.liderando::before {
+       transform: scale(1.08);
+       box-shadow:
+           inset 0 -2px 3px rgba(43, 26, 16, 0.3),
+           0 0 0 1px #2b1a10,
+           0 0 0 4px #d9b45a;
+   }
+
+   .raia.liderando .raia-trilha {
+       background:
+           var(--trecho-volta),
+           linear-gradient(180deg, rgba(226, 192, 106, 0.5) 0%, rgba(226, 192, 106, 0.18) 100%),
+           radial-gradient(rgba(90, 56, 30, 0.16) 1px, transparent 1.5px) 0 0 / 9px 7px,
+           linear-gradient(180deg, var(--areia) 0%, var(--areia-escura) 100%);
+       box-shadow:
+           -2px 0 0 #2b1a10,
+           inset 0 3px 0 #d9b45a,
+           inset 0 -3px 0 #d9b45a;
+   }
+
+   .raia.liderando .cavalo::after,
+   .raia.vencedor .cavalo::after {
+       opacity: 1;
+       transform: scale(1);
+   }
+
+   /* ---------- Estado: vencedor ---------- */
+
+   .raia.vencedor {
+       background:
+           linear-gradient(90deg, var(--cor-raia) 0 6px, transparent 6px),
+           linear-gradient(180deg, #8a2416 0%, #4b110a 100%);
+       box-shadow: inset 0 0 0 3px #e2c06a;
+   }
+
+   .raia.vencedor .raia-nome {
+       color: var(--ouro);
+       text-shadow: 0 2px 2px rgba(0, 0, 0, 0.6);
+   }
+
+   .raia.vencedor::after {
+       content: "⚜ Victor · " var(--nome-faccao);
+       font-family: "Cinzel", "Times New Roman", serif;
+       font-style: normal;
+       font-weight: 900;
+       font-size: 0.72rem;
+       letter-spacing: 0.12em;
+       text-transform: uppercase;
+       color: #f8edd2;
+   }
+
+   .raia.vencedor::before {
+       transform: scale(1.14);
+       box-shadow:
+           inset 0 -2px 3px rgba(43, 26, 16, 0.3),
+           0 0 0 1px #2b1a10,
+           0 0 0 4px #e2c06a;
+   }
+
+   .raia.vencedor .raia-trilha {
+       animation: brilhoVencedor 1.6s ease-in-out infinite;
+   }
+
+   .raia.vencedor .cavalo::after {
+       transform: scale(1.3);
+   }
+
+   /* quando acaba, quem nao venceu fica apagado */
+   .corrida-encerrada .raia:not(.vencedor) {
+       opacity: 0.7;
+       filter: saturate(0.6);
+   }
+
+   /* ---------- Registro: classificacao | voltas (embaixo da pista) ---------- */
+
+   .painel-registro {
+       grid-row: 3;
+   }
+
+   .registro-corpo {
+       height: var(--altura-registro);
+       display: grid;
+       grid-template-columns: minmax(13rem, 0.6fr) minmax(0, 2.4fr);
+       column-gap: 1.2rem;
+       padding: 0.5rem 0.85rem 0.6rem;
+   }
+
+   .registro-coluna {
+       min-height: 0;
+       display: flex;
+       flex-direction: column;
+   }
+
+   .registro-coluna + .registro-coluna {
+       padding-left: 1.2rem;
+       border-left: 1px dashed rgba(74, 44, 23, 0.45);
+   }
+
+   .lista-classificacao,
+   .lista-voltas {
+       flex: 1;
+       min-height: 0;
+       overflow-y: auto;
+       list-style: none;
+       scrollbar-width: thin;
+       scrollbar-color: #7a1f14 rgba(90, 56, 30, 0.12);
+   }
+
+   /* classificacao em uma coluna so, um cavalo embaixo do outro */
+   .lista-classificacao {
+       counter-reset: posicao;
+       display: flex;
+       flex-direction: column;
+   }
+
+   .item-classificacao {
+       counter-increment: posicao;
+       display: grid;
+       grid-template-columns: 1.9rem minmax(0, 1fr) auto;
+       column-gap: 0.5rem;
+       align-items: center;
+       padding: 0.3rem 0.5rem 0.3rem 0.35rem;
+       border-bottom: 1px dashed rgba(74, 44, 23, 0.36);
+       border-left: 5px solid var(--cor-raia, transparent);
+       background: linear-gradient(90deg, color-mix(in srgb, var(--cor-raia, transparent) 20%, transparent), transparent 80%);
+       animation: surgirItemLista 0.26s ease-out both;
+   }
+
+   .item-classificacao::before {
+       content: counter(posicao) "º";
+       height: 1.5rem;
+       display: grid;
+       place-items: center;
+       font-family: "Cinzel", "Times New Roman", serif;
+       font-weight: 900;
+       font-size: 0.82rem;
+       color: #5c371c;
+   }
+
+   /* primeiro lugar com louros e fundo dourado */
+   .item-classificacao:first-child {
+       background: linear-gradient(90deg, rgba(217, 180, 90, 0.55), rgba(217, 180, 90, 0.12) 85%);
+   }
+
+   .item-classificacao:first-child::before {
+       color: var(--vermelho);
+       background: var(--img-louro) center / contain no-repeat;
+   }
+
+   .classificacao-nome {
+       overflow: hidden;
+       white-space: nowrap;
+       text-overflow: ellipsis;
+       font-family: "Cinzel", "Times New Roman", serif;
+       font-weight: 700;
+       font-size: 0.8rem;
+       letter-spacing: 0.04em;
+       text-transform: uppercase;
+       color: var(--tinta);
+   }
+
+   .classificacao-distancia {
+       font-family: "Cormorant Garamond", Georgia, serif;
+       font-style: italic;
+       font-weight: 700;
+       font-size: 1.02rem;
+       color: var(--vermelho);
+   }
+
+   /* ---------- Registro das voltas: um bloco por volta ---------- */
+
+   /* Cada .bloco-volta mostra quanto cada cavalo andou naquela volta.
+      O formato do bloco muda sozinho pela quantidade de cavalos:
+      2 = duelo frente a frente | 3 = linhas | 4 = grade 2x2 | 5 e 6 = grade 3x2.
+      A barra usa --avanco no item e --avanco-maximo no #container_corrida. */
+   .lista-voltas {
+       --largura-bloco: 17rem;
+
+       display: grid;
+       grid-template-columns: repeat(auto-fill, minmax(min(var(--largura-bloco), 100%), 1fr));
+       align-content: start;
+       gap: 0.7rem;
+       padding: 0.15rem 0.3rem 0.4rem 0;
+   }
+
+   /* largura de cada bloco conforme a quantidade de cavalos */
+   .lista-voltas:has(.avanco-cavalo:nth-child(3)) {
+       --largura-bloco: 16rem;
+   }
+
+   .lista-voltas:has(.avanco-cavalo:nth-child(4)) {
+       --largura-bloco: 20rem;
+   }
+
+   .lista-voltas:has(.avanco-cavalo:nth-child(5)) {
+       --largura-bloco: 27rem;
+   }
+
+   .bloco-volta {
+       display: flex;
+       flex-direction: column;
+       background: rgba(255, 249, 234, 0.55);
+       border: 1px solid rgba(90, 56, 30, 0.45);
+       border-top: 3px solid var(--vermelho);
+       box-shadow: 0 2px 5px rgba(43, 26, 16, 0.14);
+       animation: surgirItemLista 0.26s ease-out both;
+   }
+
+   /* volta mais recente (o JS coloca no comeco da lista) */
+   .bloco-volta:first-child {
+       background: rgba(255, 246, 222, 0.9);
+       border-color: #b8912f;
+       border-top-color: #d9b45a;
+       box-shadow:
+           inset 0 0 0 1px rgba(217, 180, 90, 0.55),
+           0 3px 8px rgba(43, 26, 16, 0.22);
+   }
+
+   .bloco-volta-titulo {
+       display: flex;
+       align-items: baseline;
+       justify-content: space-between;
+       gap: 0.6rem;
+       padding: 0.3rem 0.6rem 0.25rem;
+       font-family: "Cinzel", "Times New Roman", serif;
+       font-weight: 700;
+       font-size: 0.78rem;
+       letter-spacing: 0.1em;
+       text-transform: uppercase;
+       color: var(--vermelho);
+       border-bottom: 1px dashed rgba(74, 44, 23, 0.4);
+   }
+
+   .bloco-volta:first-child .bloco-volta-titulo::after {
+       content: "mais recente";
+       font-family: "Cormorant Garamond", Georgia, serif;
+       font-style: italic;
+       font-weight: 700;
+       font-size: 0.92rem;
+       letter-spacing: 0;
+       text-transform: none;
+       color: #8a6a24;
+   }
+
+   /* frase opcional do que mudou na volta */
+   .bloco-volta-nota {
+       padding: 0.2rem 0.6rem 0.35rem;
+       font-family: "Cormorant Garamond", Georgia, serif;
+       font-style: italic;
+       font-weight: 600;
+       font-size: 0.98rem;
+       line-height: 1.2;
+       color: #5c371c;
+       border-top: 1px dashed rgba(74, 44, 23, 0.3);
+   }
+
+   /* ----- Avancos (padrao: uma linha por cavalo, usado com 3 cavalos) ----- */
+
+   .bloco-volta-avancos {
+       list-style: none;
+       display: grid;
+       grid-template-columns: minmax(0, 1fr);
+       gap: 0.3rem 0.6rem;
+       padding: 0.4rem 0.6rem 0.45rem;
+   }
+
+   .avanco-cavalo {
+       display: grid;
+       grid-template-columns: minmax(0, 1fr) auto;
+       align-items: baseline;
+       column-gap: 0.4rem;
+       row-gap: 0.15rem;
+       padding-left: 0.45rem;
+       border-left: 4px solid var(--cor-raia, var(--vermelho));
+   }
+
+   .avanco-nome {
+       overflow: hidden;
+       white-space: nowrap;
+       text-overflow: ellipsis;
+       font-family: "Cinzel", "Times New Roman", serif;
+       font-weight: 700;
+       font-size: 0.74rem;
+       letter-spacing: 0.04em;
+       text-transform: uppercase;
+       color: var(--tinta);
+   }
+
+   .avanco-valor {
+       font-family: "Cinzel", "Times New Roman", serif;
+       font-weight: 900;
+       font-size: 0.92rem;
+       color: var(--tinta);
+   }
+
+   .avanco-valor::before {
+       content: "+";
+       font-weight: 700;
+       color: #8a6a3a;
+   }
+
+   /* barra do quanto andou, na cor da faccao */
+   .avanco-cavalo::after {
+       content: "";
+       grid-column: 1 / -1;
+       height: 0.42rem;
+       background:
+           linear-gradient(
+               90deg,
+               var(--cor-raia, var(--vermelho)) calc(clamp(0, var(--avanco, 0), var(--avanco-maximo, 20)) / var(--avanco-maximo, 20) * 100%),
+               transparent 0
+           ),
+           rgba(90, 56, 30, 0.14);
+       box-shadow: inset 0 0 0 1px rgba(43, 26, 16, 0.4);
+   }
+
+   /* quem mais andou na volta (classe opcional do JS) */
+   .avanco-cavalo.maior-avanco .avanco-valor {
+       color: var(--vermelho);
+   }
+
+   .avanco-cavalo.maior-avanco .avanco-nome::before {
+       content: "★ ";
+       color: #b8912f;
+   }
+
+   /* ----- 2 cavalos: duelo frente a frente ----- */
+
+   .bloco-volta-avancos:has(> :last-child:nth-child(2)) {
+       grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+       align-items: center;
+   }
+
+   .bloco-volta-avancos:has(> :last-child:nth-child(2))::before {
+       content: "×";
+       grid-column: 2;
+       grid-row: 1;
+       font-family: "Cinzel", "Times New Roman", serif;
+       font-weight: 900;
+       font-size: 1.1rem;
+       color: var(--vermelho);
+   }
+
+   .bloco-volta-avancos:has(> :last-child:nth-child(2)) > :first-child {
+       grid-column: 1;
+       grid-row: 1;
+   }
+
+   .bloco-volta-avancos:has(> :last-child:nth-child(2)) > :last-child {
+       grid-column: 3;
+       grid-row: 1;
+       grid-template-columns: auto minmax(0, 1fr);
+       padding-left: 0;
+       padding-right: 0.45rem;
+       text-align: right;
+       border-left: none;
+       border-right: 4px solid var(--cor-raia, var(--vermelho));
+   }
+
+   .bloco-volta-avancos:has(> :last-child:nth-child(2)) > :last-child .avanco-valor {
+       order: -1;
+   }
+
+   /* no duelo as barras saem do centro (onde ficam os numeros) para fora */
+   .bloco-volta-avancos:has(> :last-child:nth-child(2)) > :first-child::after {
+       background:
+           linear-gradient(
+               270deg,
+               var(--cor-raia, var(--vermelho)) calc(clamp(0, var(--avanco, 0), var(--avanco-maximo, 20)) / var(--avanco-maximo, 20) * 100%),
+               transparent 0
+           ),
+           rgba(90, 56, 30, 0.14);
+   }
+
+   .bloco-volta-avancos:has(> :last-child:nth-child(2)) > :last-child::after {
+       background:
+           linear-gradient(
+               90deg,
+               var(--cor-raia, var(--vermelho)) calc(clamp(0, var(--avanco, 0), var(--avanco-maximo, 20)) / var(--avanco-maximo, 20) * 100%),
+               transparent 0
+           ),
+           rgba(90, 56, 30, 0.14);
+   }
+
+   .bloco-volta-avancos:has(> :last-child:nth-child(2)) .avanco-nome {
+       font-size: 0.84rem;
+   }
+
+   .bloco-volta-avancos:has(> :last-child:nth-child(2)) .avanco-valor {
+       font-size: 1.15rem;
+   }
+
+   /* ----- 4 cavalos: grade 2x2 ----- */
+
+   .bloco-volta-avancos:has(> :nth-child(4)) {
+       grid-template-columns: repeat(2, minmax(0, 1fr));
+       column-gap: 0.9rem;
+   }
+
+   /* ----- 5 e 6 cavalos: grade 3x2 ----- */
+
+   .bloco-volta-avancos:has(> :nth-child(5)) {
+       grid-template-columns: repeat(3, minmax(0, 1fr));
+       column-gap: 0.8rem;
+   }
+
+   /* estados vazios das listas (antes da largada) */
+   #ol_classificacao:empty::after,
+   #ol_registro_voltas:empty::after {
+       grid-column: 1 / -1;
+       display: grid;
+       place-items: center;
+       margin-top: 0.3rem;
+       padding: 0.8rem 0.9rem;
+       text-align: center;
+       font-family: "Cormorant Garamond", Georgia, serif;
+       font-style: italic;
+       font-weight: 600;
+       font-size: 1.08rem;
+       line-height: 1.35;
+       color: rgba(58, 34, 18, 0.9);
+       border: 1px dashed rgba(90, 56, 30, 0.45);
+       background:
+           repeating-linear-gradient(
+               180deg,
+               transparent 0,
+               transparent 27px,
+               rgba(90, 56, 30, 0.12) 27px,
+               rgba(90, 56, 30, 0.12) 28px
+           );
+   }
+
+   #ol_classificacao:empty::after {
+       content: "A classificação aparece assim que os cavalos largarem...";
+   }
+
+   #ol_registro_voltas:empty::after {
+       content: "Nenhuma volta registrada ainda. Aguarde o sinal do editor dos jogos...";
+   }
+
+   /* ---------- Fim da corrida: anuncio + botao no lugar da placa ---------- */
+
+   .anuncio-vencedor {
+       grid-column: 2;
+       grid-row: 1;
+       align-self: center;
+       padding: 0.7rem 1.4rem;
+       text-align: center;
+       font-family: "Cormorant Garamond", Georgia, serif;
+       font-weight: 700;
+       font-size: clamp(1.1rem, 1.6vw, 1.4rem);
+       letter-spacing: 0.02em;
+       color: #f8edd2;
+       background: linear-gradient(180deg, #7d2015 0%, #56120a 100%);
+       border: 2px solid #d9b45a;
+       box-shadow:
+           0 0 0 2px #2b1a10,
+           0 6px 14px rgba(27, 15, 8, 0.45);
+       animation: surgirAnuncio 0.5s ease-out both;
+   }
+
+   .anuncio-vencedor::before,
+   .anuncio-vencedor::after {
+       color: var(--ouro);
+   }
+
+   .anuncio-vencedor::before {
+       content: "⚜ ";
+   }
+
+   .anuncio-vencedor::after {
+       content: " ⚜";
+   }
+
+   #span_nome_vencedor {
+       font-family: "Cinzel", "Times New Roman", serif;
+       font-weight: 900;
+       letter-spacing: 0.08em;
+       text-transform: uppercase;
+       color: var(--ouro);
+   }
+
+   .painel-corrida > .btn-start {
+       grid-column: 3;
+       grid-row: 1;
+       align-self: center;
+       margin-top: 0;
+       padding: 0.7rem 2.6rem;
+       text-align: center;
+       font-size: clamp(1rem, 1.5vw, 1.25rem);
+       letter-spacing: 0.16em;
+       animation: surgirAnuncio 0.5s 0.15s ease-out both;
+   }
+
+   /* antes do fim: so a placa. no fim: so anuncio e botao */
+   .painel-corrida:not(.corrida-encerrada) > .anuncio-vencedor,
+   .painel-corrida:not(.corrida-encerrada) > .btn-start,
+   .painel-corrida.corrida-encerrada > .placa-volta {
+       display: none;
+   }
+
+   /* ---------- Animacoes da corrida ---------- */
+
+   @keyframes galope {
+       0%, 100% {
+           transform: translateY(0) rotate(0);
+       }
+       25% {
+           transform: translateY(-6%) rotate(-2deg);
+       }
+       50% {
+           transform: translateY(0) rotate(0);
+       }
+       75% {
+           transform: translateY(-3%) rotate(1deg);
+       }
+   }
+
+   /* troca discreta: metade do tempo esticado, metade recolhido */
+   @keyframes pernas {
+       0%, 49% {
+           background-image: var(--img-pernas-a);
+       }
+       50%, 100% {
+           background-image: var(--img-pernas-b);
+       }
+   }
+
+   @keyframes poeira {
+       from {
+           opacity: 0.8;
+           transform: translateX(0) scale(0.6);
+       }
+       to {
+           opacity: 0;
+           transform: translateX(-35%) scale(1.25);
+       }
+   }
+
+   @keyframes brilhoVencedor {
+       0%, 100% {
+           box-shadow:
+               -2px 0 0 #2b1a10,
+               inset 0 0 0 2px #d9b45a,
+               inset 0 0 10px rgba(217, 180, 90, 0.4);
+       }
+       50% {
+           box-shadow:
+               -2px 0 0 #2b1a10,
+               inset 0 0 0 3px #e2c06a,
+               inset 0 0 26px rgba(217, 180, 90, 0.85);
+       }
+   }
+
+   @keyframes surgirAnuncio {
+       from {
+           opacity: 0;
+           transform: translateY(-6px) scale(0.97);
+       }
+       to {
+           opacity: 1;
+           transform: translateY(0) scale(1);
+       }
+   }
+
+   /* ---------- Movimento reduzido (tela da corrida) ---------- */
+
+   @media (prefers-reduced-motion: reduce) {
+       /* o cavalo continua mudando de lugar, so que quase sem animacao */
+       .cavalo {
+           transition-duration: 0.12s;
+       }
+
+       .correndo .cavalo-galope,
+       .correndo .cavalo::before,
+       .raia.vencedor .raia-trilha,
+       .raia,
+       .item-classificacao,
+       .bloco-volta,
+       .anuncio-vencedor,
+       .painel-corrida > .btn-start {
+           animation: none;
+       }
+
+       .raia,
+       .raia::before,
+       .raia-nome,
+       .raia-trilha,
+       .cavalo::after {
+           transition: none;
+       }
+   }
+
+   /* ---------- Responsividade (tela da corrida) ---------- */
+
+   @media (max-width: 1100px) {
+       .painel-corrida {
+           --largura-nome: 7rem;
+       }
+
+       .anuncio-vencedor {
+           font-size: 1.05rem;
+       }
+   }
+
+   @media (max-width: 720px) {
+       .painel-corrida,
+       .painel-corrida:has(.raia:nth-child(5)),
+       .painel-corrida:has(.raia:nth-child(6)) {
+           --altura-cavalo: 2.6rem;
+           --largura-nome: 6.2rem;
+           --altura-registro: auto;
+           grid-template-columns: minmax(0, 1fr);
+           grid-template-rows: none;
+       }
+
+       .placa-volta {
+           grid-column: 1;
+           padding: 0.35rem 1.4rem 0.45rem;
+       }
+
+       .anuncio-vencedor {
+           grid-column: 1;
+           grid-row: 1;
+       }
+
+       .painel-corrida > .btn-start {
+           grid-column: 1;
+           grid-row: 2;
+           width: 100%;
+           padding: 0.8rem 1.2rem;
+       }
+
+       .pista {
+           grid-row: 3;
+       }
+
+       .painel-registro {
+           grid-row: 4;
+       }
+
+       /* classificacao em cima, voltas embaixo */
+       .registro-corpo {
+           height: auto;
+           grid-template-columns: minmax(0, 1fr);
+           row-gap: 0.8rem;
+       }
+
+       .registro-coluna + .registro-coluna {
+           padding-left: 0;
+           padding-top: 0.6rem;
+           border-left: none;
+           border-top: 1px dashed rgba(74, 44, 23, 0.45);
+       }
+
+       .lista-voltas {
+           max-height: 22rem;
+       }
+
+       .raia {
+           grid-template-columns: 2.6rem var(--largura-nome) minmax(0, 1fr);
+       }
+
+       .raia::before {
+           width: 1.8rem;
+           height: 1.8rem;
+           font-size: 0.68rem;
+       }
+   }
+
+   /* telas bem estreitas: nome em cima, trilha inteira embaixo */
+   @media (max-width: 520px) {
+       .raia {
+           height: auto;
+           grid-template-columns: 2.6rem minmax(0, 1fr) auto;
+           grid-template-rows: 2.2rem calc(var(--altura-cavalo) + 0.6rem);
+           row-gap: 0;
+       }
+
+       .raia::before {
+           grid-row: 1;
+       }
+
+       .raia-nome {
+           grid-row: 1;
+           align-self: center;
+       }
+
+       .raia::after {
+           grid-column: 3;
+           grid-row: 1;
+           align-self: center;
+       }
+
+       .raia-trilha {
+           grid-column: 1 / -1;
+           grid-row: 2;
+       }
+   }
