@@ -9,3 +9,55 @@
     
 </body>
 </html>
+<script>
+    function darLargada() {
+    let qtd = Number(ipt_qtd_cavalos.value);
+    let voltas = Number(ipt_voltas.value);
+    let erro = "";
+
+    if (qtd < 2 || qtd > 6 || qtd % 1 != 0) {
+        erro = "A quantidade de cavalos deve ser entre 2 e 6.";
+    } else if (voltas <= 0 || voltas % 1 != 0) {
+        erro = "A quantidade de voltas deve ser um número positivo.";
+    }
+
+    if (erro != "") {
+        alert(erro);
+    } else {
+        let nomes = [];
+        let acumulado = [];
+
+        mensagem.innerHTML = "<h2>Largada! " + qtd + " cavalos, " + voltas + " voltas</h2>";
+
+        for (let i = 0; i < qtd; i++) {
+            let nome = prompt("Digite o nome do cavalo " + (i + 1) + ":");
+            if (nome == null || nome == "") {
+                nome = "Cavalo 0" + (i + 1);
+            }
+            nomes.push(nome);
+            acumulado.push(0);
+        }
+
+        for (let volta = 1; volta <= voltas; volta++) {
+            let numVolta = "" + volta;
+            if (volta < 10) {
+                numVolta = "0" + volta;
+            }
+
+            let linha = "<div><b>Volta " + numVolta + "</b><br>";
+
+            for (let c = 0; c < qtd; c++) {
+                let tempo = Math.round((Math.random() * 2 + 7) * 10) / 10;
+                acumulado[c] = Math.round((acumulado[c] + tempo) * 10) / 10;
+
+                linha += nomes[c] + " – " + tempo.toFixed(1).replace(".", ",") + " – " + acumulado[c].toFixed(1).replace(".", ",");
+                if (c < qtd - 1) {
+                    linha += " – ";
+                }
+            }
+
+            mensagem.innerHTML += linha + "</div><br>";
+        }
+    }
+}
+</script>
