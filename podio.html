@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pódio</title>
+    <link rel="stylesheet" href="css/podio.css">
+</head>
+<body>
+<main class="folha">
+
+  <header class="cabecalho">
+    <h1>Circus Maximus</h1>
+    <p>Os vencedores da grande corrida</p>
+  </header>
+
+  <!-- ===== PÓDIO ===== -->
+  <section class="podio" aria-label="Pódio da corrida">
+
+    <article class="lugar p2">
+      <div class="cavalo"><img src="IMG_CAVALO_2" alt="Cavalo em segundo lugar"></div>
+      <h3 class="nome">NOME_CAVALO_2</h3>
+      <div class="degrau"><span class="num">II</span><span class="tempo">TEMPO_2</span></div>
+    </article>
+
+    <article class="lugar p1">
+      <div class="cavalo">
+        <span class="coroa" aria-hidden="true">
+          <svg viewBox="0 0 120 44"><g fill="#5c6b2a" stroke="#2a1a10" stroke-width="1.5">
+            <path d="M60 40C40 40 18 30 8 8c14 2 26 8 34 16 6 6 12 10 18 16z"/>
+            <path d="M60 40c20 0 42-10 52-32-14 2-26 8-34 16-6 6-12 10-18 16z"/></g>
+            <circle cx="60" cy="36" r="5" fill="#d9a93b" stroke="#2a1a10" stroke-width="1.5"/></svg>
+        </span>
+        <img src="IMG_CAVALO_1" alt="Cavalo vencedor">
+      </div>
+      <h3 class="nome">NOME_CAVALO_1</h3>
+      <div class="degrau"><span class="num">I</span><span class="tempo">TEMPO_1</span></div>
+    </article>
+
+    <article class="lugar p3">
+      <div class="cavalo"><img src="IMG_CAVALO_3" alt="Cavalo em terceiro lugar"></div>
+      <h3 class="nome">NOME_CAVALO_3</h3>
+      <div class="degrau"><span class="num">III</span><span class="tempo">TEMPO_3</span></div>
+    </article>
+
+  </section>
+  <div class="chao"></div>
+
+  <!-- ===== RESULTADO DA APOSTA ===== -->
+  <p class="veredito">
+    <strong>DADO_RESULTADO_APOSTA</strong>
+    <span>Você apostou em DADO_CAVALO_APOSTADO</span>
+  </p>
+
+  <!-- ===== DADOS DA PARTIDA ===== -->
+  <section class="secao" aria-labelledby="t-dados">
+    <h2 id="t-dados">Dados da partida</h2>
+    <dl class="dados">
+      <div class="dado"><dt>Cavalos</dt><dd>DADO_NUM_CAVALOS</dd></div>
+      <div class="dado"><dt>Voltas</dt><dd>DADO_NUM_VOLTAS</dd></div>
+      <div class="dado"><dt>Sua aposta</dt><dd>DADO_CAVALO_APOSTADO</dd></div>
+      <div class="dado vit"><dt>Campeão</dt><dd>NOME_CAVALO_1</dd></div>
+      <div class="dado"><dt>Duração da corrida</dt><dd>DADO_DURACAO</dd></div>
+      <div class="dado"><dt>Volta mais rápida</dt><dd>DADO_MELHOR_VOLTA</dd></div>
+    </dl>
+  </section>
+
+  <!-- ===== REVISÃO DA PARTIDA ===== -->
+  <section class="secao" aria-labelledby="t-revisao">
+    <h2 id="t-revisao">Revisão da corrida</h2>
+    <div class="rolo">
+      <table>
+        <caption>⚑ marca o cavalo em que você apostou. Posição ao fim de cada volta.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Pos.</th>
+            <th scope="col">Cavalo</th>
+            <th scope="col">Volta 1</th>
+            <th scope="col">Volta 2</th>
+            <th scope="col">Volta 3</th>
+            <th scope="col">Tempo total</th>
+          </tr>
+        </thead>
+        <!-- Repita uma <tr> por cavalo. Classe "vencedor" no 1º lugar e "apostado" no cavalo da aposta. -->
+        <tbody>
+          <tr class="vencedor">
+            <th scope="row">I</th><td>NOME_CAVALO_1</td><td>DADO_TABELA</td><td>DADO_TABELA</td><td>DADO_TABELA</td><td>DADO_TABELA</td>
+          </tr>
+          <tr class="apostado">
+            <th scope="row">II</th><td>NOME_CAVALO_2</td><td>DADO_TABELA</td><td>DADO_TABELA</td><td>DADO_TABELA</td><td>DADO_TABELA</td>
+          </tr>
+          <tr>
+            <th scope="row">III</th><td>NOME_CAVALO_3</td><td>DADO_TABELA</td><td>DADO_TABELA</td><td>DADO_TABELA</td><td>DADO_TABELA</td>
+          </tr>
+          <tr>
+            <th scope="row">IV</th><td>NOME_CAVALO_4</td><td>DADO_TABELA</td><td>DADO_TABELA</td><td>DADO_TABELA</td><td>DADO_TABELA</td>
+          </tr>
+          <tr>
+            <th scope="row">V</th><td>NOME_CAVALO_5</td><td>DADO_TABELA</td><td>DADO_TABELA</td><td>DADO_TABELA</td><td>DADO_TABELA</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===== AÇÕES ===== -->
+  <nav class="acoes" aria-label="Próximos passos">
+    <a class="botao" href="#"><span>ITERVM</span></a>
+    <a class="botao sec" href="#"><span>INITIVM</span></a>
+  </nav>
+
+</main>
+</body>
+</html>

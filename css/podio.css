@@ -1,0 +1,124 @@
+:root{
+  --perg:#e6cf9c; --perg-claro:#f1e0b6; --perg-escuro:#c9a566;
+  --tinta:#2a1a10; --vinho:#7a1f1f; --ouro:#d9a93b; --bronze:#8b5e2b; --prata:#b9b2a3;
+  --fonte-titulo:'Cinzel Decorative','Cinzel',serif;
+  --fonte-rotulo:'Cinzel',serif;
+  --fonte-texto:'Cormorant Garamond',Georgia,serif;
+  --mancha:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='4' seed='7'/><feColorMatrix values='0 0 0 0 .55  0 0 0 0 .38  0 0 0 0 .15  0 0 0 .9 -.25'/></filter><rect width='400' height='400' filter='url(%23n)'/></svg>");
+}
+*{box-sizing:border-box;margin:0}
+html{background:#1a0f09}
+body{font-family:var(--fonte-texto);font-size:1.15rem;color:var(--tinta);padding:clamp(8px,2vw,22px);min-height:100vh}
+
+/* ---------- Folha de pergaminho ---------- */
+.folha{
+  position:relative;max-width:1180px;margin:0 auto;padding:clamp(28px,5vw,64px) clamp(16px,4vw,56px) 56px;
+  background:var(--mancha),radial-gradient(ellipse at 30% 20%,var(--perg-claro),var(--perg) 60%,var(--perg-escuro));
+  background-size:520px 520px,auto;
+  box-shadow:inset 0 0 90px rgba(90,50,10,.55),inset 0 0 14px rgba(40,20,5,.7),0 10px 40px rgba(0,0,0,.6);
+  clip-path:polygon(0 1%,2% 0,6% .6%,12% 0,20% .5%,31% 0,44% .6%,58% 0,71% .5%,84% 0,93% .6%,100% 0,99.6% 8%,100% 19%,99.5% 33%,100% 50%,99.6% 67%,100% 82%,99.5% 100%,90% 99.5%,76% 100%,60% 99.4%,45% 100%,30% 99.5%,15% 100%,5% 99.5%,0 100%,.5% 84%,0 66%,.6% 48%,0 30%,.5% 14%);
+}
+.folha::before{ /* moldura tracejada */
+  content:"";position:absolute;inset:18px;border:2px dashed var(--bronze);opacity:.7;pointer-events:none}
+.folha::after{ /* marca de caneca */
+  content:"";position:absolute;top:60px;right:8%;width:190px;height:190px;border-radius:50%;
+  border:3px solid rgba(139,94,43,.22);box-shadow:inset 0 0 22px rgba(139,94,43,.18);pointer-events:none}
+
+/* ---------- Cabeçalho ---------- */
+.cabecalho{text-align:center;position:relative;z-index:1}
+.cabecalho h1{font-family:var(--fonte-titulo);font-weight:900;font-size:clamp(2.2rem,6.5vw,4.6rem);letter-spacing:.03em;line-height:1.05;text-shadow:2px 2px 0 rgba(255,235,190,.6)}
+.cabecalho p{font-style:italic;font-weight:600;font-size:1.6rem;color:var(--vinho);margin-top:6px}
+
+/* ---------- Pódio ---------- */
+.podio{position:relative;z-index:1;margin:44px auto 0;max-width:900px;display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:0}
+.lugar{display:flex;flex-direction:column;align-items:center;text-align:center}
+.lugar.p1{order:2}.lugar.p2{order:1}.lugar.p3{order:3}
+
+.cavalo{position:relative;width:min(100%,230px);aspect-ratio:1/1;margin-bottom:-6px}
+.p1 .cavalo{width:min(100%,280px)}
+.cavalo img{width:100%;height:100%;object-fit:contain;display:block;
+  filter:sepia(.35) contrast(1.05) drop-shadow(0 6px 4px rgba(60,30,10,.45));
+  /* troque o src de cada <img> pela imagem do cavalo */}
+.coroa{position:absolute;top:-34px;left:50%;transform:translateX(-50%);width:120px;height:44px;pointer-events:none}
+.coroa svg{width:100%;height:100%}
+
+.nome{font-family:var(--fonte-titulo);font-weight:700;font-size:clamp(1rem,2.4vw,1.45rem);margin-bottom:10px;padding:0 6px;overflow-wrap:anywhere}
+.p1 .nome{font-size:clamp(1.2rem,3vw,1.9rem);color:var(--vinho)}
+
+.degrau{
+  width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:14px;gap:4px;
+  color:var(--perg-claro);font-family:var(--fonte-titulo);font-weight:900;
+  background:
+    repeating-linear-gradient(90deg,transparent 0 46px,rgba(0,0,0,.18) 46px 48px),
+    linear-gradient(180deg,rgba(255,255,255,.18),transparent 30%),
+    var(--cor);
+  border:3px solid var(--tinta);border-bottom:0;
+  box-shadow:inset 0 0 0 4px rgba(255,235,190,.25),inset 0 -18px 30px rgba(0,0,0,.3);
+}
+.degrau .num{font-size:clamp(2rem,6vw,3.6rem);line-height:1;text-shadow:2px 2px 0 rgba(0,0,0,.5)}
+.degrau .tempo{font-family:var(--fonte-texto);font-style:italic;font-weight:600;font-size:1.15rem}
+.p1 .degrau{--cor:var(--ouro);height:210px;color:var(--tinta);text-shadow:1px 1px 0 rgba(255,240,200,.6)}
+.p1 .degrau .num{text-shadow:1px 1px 0 rgba(255,240,200,.7)}
+.p2 .degrau{--cor:var(--prata);height:150px;color:var(--tinta)}
+.p2 .degrau .num{text-shadow:1px 1px 0 rgba(255,255,255,.6)}
+.p3 .degrau{--cor:var(--bronze);height:110px}
+
+.chao{position:relative;z-index:1;max-width:900px;height:14px;margin:0 auto;background:var(--tinta);
+  border-radius:2px;box-shadow:0 5px 0 rgba(42,26,16,.35)}
+
+/* ---------- Aposta do jogador ---------- */
+.veredito{position:relative;z-index:1;max-width:620px;margin:34px auto 0;padding:14px 22px;text-align:center;
+  border:3px double var(--bronze);background:rgba(255,240,200,.35)}
+.veredito strong{font-family:var(--fonte-titulo);font-size:1.5rem;display:block;color:var(--vinho)}
+.veredito span{font-style:italic}
+
+/* ---------- Seções ---------- */
+.secao{position:relative;z-index:1;margin-top:56px}
+.secao h2{font-family:var(--fonte-titulo);font-size:clamp(1.4rem,3.4vw,2rem);text-align:center;margin-bottom:22px;
+  display:flex;align-items:center;gap:18px}
+.secao h2::before,.secao h2::after{content:"";flex:1;height:7px;
+  border-block:2px solid var(--bronze);opacity:.8}
+
+/* dados da partida */
+.dados{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+.dado{padding:14px 16px;text-align:center;border:2px solid var(--tinta);outline:2px solid var(--bronze);outline-offset:-8px;background:rgba(255,240,200,.3)}
+.dado dt{font-family:var(--fonte-rotulo);font-weight:700;font-size:.95rem;color:var(--bronze);margin-bottom:6px}
+.dado dd{font-family:var(--fonte-titulo);font-weight:700;font-size:1.35rem;overflow-wrap:anywhere}
+.dado.vit dd{color:var(--vinho)}
+
+/* tabela */
+.rolo{overflow-x:auto;border:3px solid var(--tinta);background:rgba(255,240,200,.28)}
+table{width:100%;border-collapse:collapse;min-width:640px}
+caption{caption-side:bottom;padding:10px;font-style:italic;font-size:1rem}
+th,td{padding:11px 14px;text-align:center;border-bottom:1px dashed rgba(139,94,43,.7)}
+thead th{font-family:var(--fonte-rotulo);font-weight:700;font-size:.95rem;color:var(--perg-claro);
+  background:repeating-linear-gradient(0deg,transparent 0 4px,rgba(0,0,0,.14) 4px 5px),repeating-linear-gradient(90deg,transparent 0 4px,rgba(0,0,0,.14) 4px 5px),var(--vinho);
+  border-bottom:3px solid var(--ouro)}
+tbody th{font-family:var(--fonte-titulo);font-weight:900;font-size:1.2rem}
+td:nth-child(2),thead th:nth-child(2){text-align:left}
+tbody td:nth-child(2){font-family:var(--fonte-rotulo);font-weight:700}
+tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}
+tbody tr.vencedor{background:rgba(217,169,59,.3)}
+tbody tr.apostado td:nth-child(2)::after{content:" ⚑";color:var(--vinho)}
+tbody tr:hover{background:rgba(122,31,31,.1)}
+
+/* ---------- Botões ---------- */
+.acoes{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:20px;justify-content:center;margin-top:52px}
+.botao{display:inline-block;text-decoration:none;padding:6px;border:3px solid var(--tinta);cursor:pointer;
+  background:repeating-conic-gradient(var(--ouro) 0 25%,var(--perg-claro) 0 50%) 0 0/12px 12px}
+.botao span{display:block;padding:12px 40px;font-family:var(--fonte-titulo);font-weight:900;font-size:1.3rem;letter-spacing:.14em;
+  color:var(--perg-claro);text-shadow:1px 1px 0 #000;border:2px solid var(--tinta);
+  background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(0,0,0,.25) 5px 6px),repeating-linear-gradient(90deg,transparent 0 5px,rgba(0,0,0,.25) 5px 6px),var(--vinho)}
+.botao:hover span,.botao:focus-visible span{background-color:#963030}
+.botao:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}
+.botao.sec span{background-color:var(--bronze)}
+
+/* ---------- Responsivo ---------- */
+@media(max-width:640px){
+  .podio{grid-template-columns:1fr 1.2fr 1fr}
+  .cavalo{width:100%}
+  .degrau .tempo{font-size:.9rem}
+  .p1 .degrau{height:170px}.p2 .degrau{height:120px}.p3 .degrau{height:90px}
+  .folha::after{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
