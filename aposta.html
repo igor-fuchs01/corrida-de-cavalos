@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Circus Maximus - Apostas</title>
+    <link rel="stylesheet" href="css/corrida_cavalo.css">
+    <link rel="stylesheet" href="css/aposta.css">
+</head>
+<body>
+    <h1>Circus Maximus</h1>
+    <h2>Casa de Apostas</h2>
+
+    <main class="area-apostas">
+
+        <section class="painel-aposta">
+            <h3 class="painel-titulo">❖ Mesa de Apostas</h3>
+
+            <div class="aposta-corpo">
+                <p class="aposta-saldo">Saldo disponível: R$ <span id="span_saldo">500</span></p>
+
+                <div class="campo-grupo">
+                    <label for="ipt_valor">Valor da aposta (R$):</label><br>
+                    <input type="number" id="ipt_valor" min="1" placeholder="Ex: 20">
+                </div>
+
+                <div class="ajustes-valor">
+                    <button type="button" class="btn-ajuste" onclick="ajustarValor(-100)">-100</button>
+                    <button type="button" class="btn-ajuste" onclick="ajustarValor(-50)">-50</button>
+                    <button type="button" class="btn-ajuste" onclick="ajustarValor(50)">+50</button>
+                    <button type="button" class="btn-ajuste" onclick="ajustarValor(100)">+100</button>
+                </div>
+
+                <p class="aposta-dica">Escolha um cavalo à direita e informe o valor.</p>
+
+                <button type="button" class="btn-start" onclick="apostar()">APOSTAR</button>
+
+                <div id="div_resultado" class="aposta-resultado"></div>
+            </div>
+        </section>
+
+        <section class="painel-aposta">
+            <h3 class="painel-titulo">✦ Cavalos Inscritos</h3>
+
+            <div class="aposta-corpo">
+                <div id="div_cavalos" class="lista-cavalos-aposta"></div>
+
+                <h4 class="painel-subtitulo">Apostas realizadas</h4>
+                <div id="div_apostas" class="registro-apostas"></div>
+
+                <button type="button" class="btn-start" onclick="largar()">INICIAR A CORRIDA</button>
+            </div>
+        </section>
+
+    </main>
+
+<script>
+    let nomesCavalos = JSON.parse(localStorage.getItem("listaCavalos") || "[]");
+
+    let saldoInicial = Number(localStorage.getItem("saldo") || 500);
+    if (saldoInicial < 1) {
+        saldoInicial = 500;
+    }
+    let saldo = saldoInicial;
+    let cavaloEscolhido = -1;
+    let apostas = [];
+    let vencedor = -1;
+    let tempos = [];
+    let odds = JSON.parse(localStorage.getItem("odds") || "[]");
+
+    function montarCavalos() {
+        div_cavalos.innerHTML = "";
+
+        if (nomesCavalos.length == 0) {
+            div_cavalos.innerHTML = "Nenhum cavalo inscrito. Volte para a tela de inputs.";
+        } else {
+            for (let i = 0; i < nomesCavalos.length; i++) {
+                let classe = "btn-cavalo";
+                if (i == cavaloEscolhido) {
+                    classe = "btn-cavalo selecionado";
+                }
+                div_cavalos.innerHTML += `<button type="button" class="${classe}" onclick="escolherCavalo(${i})">${nomesCavalos[i]} · x${odds[i].toFixed(1)}</button>`;
+            }
+        }
+    }
+
+    function escolherCavalo(indice) {
+        cavaloEscolhido = indice;
+        montarCavalos();
+    }
+
+    function ajustarValor(quantia) {
+        let valor = Number(ipt_valor.value) + quantia;
+
+        if (valor < 0) {
+            valor = 0;
+        }
+        if (valor > saldo) {
+            valor = saldo;
+        }
+
+        ipt_valor.value = valor;
+    }
+
+    function apostar() {
+        let valor = Number(ipt_valor.value);
+
+        if (cavaloEscolhido == -1) {
+            alert("Escolha um cavalo antes de apostar.");
+        } else if (valor <= 0 || valor > saldo) {
+            alert("Valor inválido ou saldo insuficiente.");
+        } else if (valor % 1 == 0) {
+            apostas.push({ cavalo: cavaloEscolhido, valor: valor });
+            saldo = saldo - valor;
+
+            span_saldo.innerHTML = saldo;
+            div_apostas.innerHTML += `Aposta de R$${valor} em ${nomesCavalos[cavaloEscolhido]}<br>`;
+            div_resultado.innerHTML = `Aposta registrada! Saldo: R$${saldo}`;
+
+            localStorage.setItem("saldo", saldo);
+            localStorage.setItem("apostas", JSON.stringify(apostas));
+        } else {
+            alert("Use um valor inteiro.");
+        }
+    }
+
+    function definirVencedor() {
+        let menorTempo = tempos[0];
+        vencedor = 0;
+
+        for (let i = 1; i < tempos.length; i++) {
+            if (tempos[i] < menorTempo) {
+                menorTempo = tempos[i];
+                vencedor = i;
+            }
+        }
+    }
+
+    function pagarApostas() {
+        for (let i = 0; i < apostas.length; i++) {
+            if (apostas[i].cavalo == vencedor) {
+                saldo = saldo + Math.round(apostas[i].valor * odds[apostas[i].cavalo]);
+            }
+        }
+
+        span_saldo.innerHTML = saldo;
+    }
+
+    function largar() {
+        if (nomesCavalos.length == 0) {
+            alert("Nenhum cavalo inscrito.");
+        } else {
+            let voltas = Number(localStorage.getItem("qtdVoltas") || 1);
+
+            for (let i = 0; i < nomesCavalos.length; i++) {
+                tempos[i] = 0;
+            }
+
+            for (let i = 1; i <= voltas; i++) {
+                for (let i = 0; i < nomesCavalos.length; i++) {
+                    let tempo = Math.round((Math.random() * 2 + 7) * 10) / 10;
+                    tempos[i] = Math.round((tempos[i] + tempo) * 10) / 10;
+                }
+            }
+
+            definirVencedor();
+            pagarApostas();
+
+            let apostados = "";
+            for (let i = 0; i < apostas.length; i++) {
+                if (i > 0) {
+                    apostados = apostados + ", ";
+                }
+                apostados = apostados + nomesCavalos[apostas[i].cavalo];
+            }
+
+            localStorage.setItem("saldo", saldo);
+            localStorage.setItem("saldoGanho", saldo - saldoInicial);
+            localStorage.setItem("apostadosNomes", apostados);
+            localStorage.setItem("odds", "[]");
+
+            window.location.href = "corrida_cavalo.html";
+        }
+    }
+
+    if (odds.length == 0) {
+        for (let i = 0; i < nomesCavalos.length; i++) {
+            odds.push(Math.round((Math.random() * 3.5 + 1.5) * 10) / 10);
+        }
+        localStorage.setItem("odds", JSON.stringify(odds));
+    }
+
+    span_saldo.innerHTML = saldo;
+    montarCavalos();
+</script>
+</body>
+</html>

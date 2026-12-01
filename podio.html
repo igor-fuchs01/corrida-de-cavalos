@@ -48,8 +48,8 @@
 
   <!-- ===== RESULTADO DA APOSTA ===== -->
   <p class="veredito">
-    <strong>DADO_RESULTADO_APOSTA</strong>
-    <span>Você apostou em DADO_CAVALO_APOSTADO</span>
+    <strong id="span_resultado"></strong>
+    <span id="span_apostados"></span>
   </p>
 
   <!-- ===== DADOS DA PARTIDA ===== -->
@@ -58,7 +58,8 @@
     <dl class="dados">
       <div class="dado"><dt>Cavalos</dt><dd>DADO_NUM_CAVALOS</dd></div>
       <div class="dado"><dt>Voltas</dt><dd>DADO_NUM_VOLTAS</dd></div>
-      <div class="dado"><dt>Sua aposta</dt><dd>DADO_CAVALO_APOSTADO</dd></div>
+      <div class="dado"><dt>Sua aposta</dt><dd id="span_apostados_dados"></dd></div>
+      <div class="dado"><dt>Saldo final</dt><dd id="span_saldo_final"></dd></div>
       <div class="dado vit"><dt>Campeão</dt><dd>NOME_CAVALO_1</dd></div>
       <div class="dado"><dt>Duração da corrida</dt><dd>DADO_DURACAO</dd></div>
       <div class="dado"><dt>Volta mais rápida</dt><dd>DADO_MELHOR_VOLTA</dd></div>
@@ -110,5 +111,30 @@
   </nav>
 
 </main>
+<script>
+    let saldoFinal = Number(localStorage.getItem("saldo") || 500);
+    let ganho = Number(localStorage.getItem("saldoGanho") || 0);
+    let apostados = localStorage.getItem("apostadosNomes") || "";
+
+    span_saldo_final.innerHTML = `R$ ${saldoFinal}`;
+
+    if (apostados == "") {
+        span_resultado.innerHTML = "Você não apostou nesta corrida";
+        span_apostados.innerHTML = "";
+        span_apostados_dados.innerHTML = "Nenhuma aposta";
+    } else if (ganho > 0) {
+        span_resultado.innerHTML = `Você ganhou R$ ${ganho}!`;
+        span_apostados.innerHTML = `Você apostou em ${apostados}`;
+        span_apostados_dados.innerHTML = apostados;
+    } else if (ganho == 0) {
+        span_resultado.innerHTML = "Você não ganhou nem perdeu";
+        span_apostados.innerHTML = `Você apostou em ${apostados}`;
+        span_apostados_dados.innerHTML = apostados;
+    } else {
+        span_resultado.innerHTML = `Você perdeu R$ ${-ganho}`;
+        span_apostados.innerHTML = `Você apostou em ${apostados}`;
+        span_apostados_dados.innerHTML = apostados;
+    }
+</script>
 </body>
 </html>
