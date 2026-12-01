@@ -1,14 +1,136 @@
 <!DOCTYPE html>
-<html lang="ptBR">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Corrida Medieval</title>
+    <title>Circus Maximus - A Corrida</title>
+    <link rel="stylesheet" href="css/corrida_cavalo.css">
 </head>
 <body>
-    
-</body>
-</html>
+    <h1>Circus Maximus</h1>
+    <h2>A Corrida</h2>
+
+    <!-- Container da corrida: recebe .correndo e .corrida-encerrada.
+         --total-voltas e --volta-atual (exemplo: 7 e 3) desenham os marcos de volta na pista;
+         --avanco-maximo e o avanço que enche a barra nos blocos de volta -->
+    <main id="container_corrida" class="painel-corrida" style="--total-voltas: 7; --volta-atual: 3; --avanco-maximo: 20">
+
+        <!-- Placa da volta atual -->
+        <div class="placa-volta" aria-live="polite">
+            <span class="placa-rotulo">Volta</span>
+            <span id="span_volta_atual" class="placa-numero">III</span>
+            <span class="placa-separador">de</span>
+            <span id="span_total_voltas" class="placa-numero">VII</span>
+        </div>
+
+        <!-- Pista com uma raia por cavalo (2 a 6) -->
+        <section id="div_pista" class="painel pista">
+            <h3 class="painel-titulo">❖ Hipódromo</h3>
+
+            <!-- As raias abaixo são exemplos: o JS vai gerá-las -->
+            <div id="div_raias" class="pista-raias">
+                <div class="raia">
+                    <span class="raia-nome">Incitatus</span>
+                    <div class="raia-trilha" aria-hidden="true">
+                        <div class="cavalo" style="--progresso: 22"><span class="cavalo-galope"></span></div>
+                    </div>
+                </div>
+
+                <div class="raia">
+                    <span class="raia-nome">Aquilo</span>
+                    <div class="raia-trilha" aria-hidden="true">
+                        <div class="cavalo" style="--progresso: 38"><span class="cavalo-galope"></span></div>
+                    </div>
+                </div>
+
+                <div class="raia liderando">
+                    <span class="raia-nome">Bucéfalo</span>
+                    <div class="raia-trilha" aria-hidden="true">
+                        <div class="cavalo" style="--progresso: 41"><span class="cavalo-galope"></span></div>
+                    </div>
+                </div>
+
+                <div class="raia">
+                    <span class="raia-nome">Tigris</span>
+                    <div class="raia-trilha" aria-hidden="true">
+                        <div class="cavalo" style="--progresso: 31"><span class="cavalo-galope"></span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Classificação e registro das voltas (itens de exemplo: o JS vai gerá-los) -->
+        <section class="painel painel-registro">
+            <h3 class="painel-titulo">❖ Registro da Corrida</h3>
+
+            <div class="registro-corpo">
+                <div class="registro-coluna">
+                    <h4 class="painel-subtitulo">Classificação</h4>
+                    <ol id="ol_classificacao" class="lista-classificacao">
+                        <li class="item-classificacao" data-raia="3">
+                            <span class="classificacao-nome">Bucéfalo</span>
+                            <span class="classificacao-distancia">41</span>
+                        </li>
+                        <li class="item-classificacao" data-raia="2">
+                            <span class="classificacao-nome">Aquilo</span>
+                            <span class="classificacao-distancia">38</span>
+                        </li>
+                        <li class="item-classificacao" data-raia="4">
+                            <span class="classificacao-nome">Tigris</span>
+                            <span class="classificacao-distancia">31</span>
+                        </li>
+                        <li class="item-classificacao" data-raia="1">
+                            <span class="classificacao-nome">Incitatus</span>
+                            <span class="classificacao-distancia">22</span>
+                        </li>
+                    </ol>
+                </div>
+
+                <div class="registro-coluna">
+                    <h4 class="painel-subtitulo">Registro das Voltas</h4>
+                    <!-- Um bloco por volta, a mais nova primeiro (exemplos: o JS vai gerá-los) -->
+                    <ol id="ol_registro_voltas" class="lista-voltas">
+                        <li class="bloco-volta">
+                            <h5 class="bloco-volta-titulo">Volta III</h5>
+                            <ul class="bloco-volta-avancos">
+                                <li class="avanco-cavalo" data-raia="1" style="--avanco: 6"><span class="avanco-nome">Incitatus</span><span class="avanco-valor">6</span></li>
+                                <li class="avanco-cavalo" data-raia="2" style="--avanco: 11"><span class="avanco-nome">Aquilo</span><span class="avanco-valor">11</span></li>
+                                <li class="avanco-cavalo maior-avanco" data-raia="3" style="--avanco: 15"><span class="avanco-nome">Bucéfalo</span><span class="avanco-valor">15</span></li>
+                                <li class="avanco-cavalo" data-raia="4" style="--avanco: 9"><span class="avanco-nome">Tigris</span><span class="avanco-valor">9</span></li>
+                            </ul>
+                            <p class="bloco-volta-nota">Bucéfalo passou Aquilo e assumiu a liderança</p>
+                        </li>
+                        <li class="bloco-volta">
+                            <h5 class="bloco-volta-titulo">Volta II</h5>
+                            <ul class="bloco-volta-avancos">
+                                <li class="avanco-cavalo" data-raia="1" style="--avanco: 7"><span class="avanco-nome">Incitatus</span><span class="avanco-valor">7</span></li>
+                                <li class="avanco-cavalo maior-avanco" data-raia="2" style="--avanco: 14"><span class="avanco-nome">Aquilo</span><span class="avanco-valor">14</span></li>
+                                <li class="avanco-cavalo" data-raia="3" style="--avanco: 12"><span class="avanco-nome">Bucéfalo</span><span class="avanco-valor">12</span></li>
+                                <li class="avanco-cavalo" data-raia="4" style="--avanco: 10"><span class="avanco-nome">Tigris</span><span class="avanco-valor">10</span></li>
+                            </ul>
+                        </li>
+                        <li class="bloco-volta">
+                            <h5 class="bloco-volta-titulo">Volta I</h5>
+                            <ul class="bloco-volta-avancos">
+                                <li class="avanco-cavalo" data-raia="1" style="--avanco: 9"><span class="avanco-nome">Incitatus</span><span class="avanco-valor">9</span></li>
+                                <li class="avanco-cavalo" data-raia="2" style="--avanco: 13"><span class="avanco-nome">Aquilo</span><span class="avanco-valor">13</span></li>
+                                <li class="avanco-cavalo maior-avanco" data-raia="3" style="--avanco: 14"><span class="avanco-nome">Bucéfalo</span><span class="avanco-valor">14</span></li>
+                                <li class="avanco-cavalo" data-raia="4" style="--avanco: 12"><span class="avanco-nome">Tigris</span><span class="avanco-valor">12</span></li>
+                            </ul>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+
+        <!-- Anúncio final e botão: só aparecem com .corrida-encerrada -->
+        <div id="div_anuncio_vencedor" class="anuncio-vencedor" aria-live="polite">
+            <span id="span_nome_vencedor">Bucéfalo</span> vence a corrida no Circus Maximus!
+        </div>
+
+        <a class="btn-start" href="podio.html">VER PÓDIO</a>
+    </main>
+
 <script>
     function darLargada() {
     let qtd = Number(ipt_qtd_cavalos.value);
@@ -61,3 +183,5 @@
     }
 }
 </script>
+</body>
+</html>
