@@ -132,55 +132,153 @@
     </main>
 
 <script>
-    function darLargada() {
-    let qtd = Number(ipt_qtd_cavalos.value);
-    let voltas = Number(ipt_voltas.value);
-    let erro = "";
+  let nomes = JSON.parse(localStorage.getItem("listaCavalos"));
+let qtdVoltas = Number(localStorage.getItem("qtdVoltas"));
+let temposVoltas = JSON.parse(localStorage.getItem("temposVoltas"));
 
-    if (qtd < 2 || qtd > 6 || qtd % 1 != 0) {
-        erro = "A quantidade de cavalos deve ser entre 2 e 6.";
-    } else if (voltas <= 0 || voltas % 1 != 0) {
-        erro = "A quantidade de voltas deve ser um número positivo.";
+let acumulado = [];          // tempo total de cada cavalo
+let progressoAnterior = [];  // até onde cada cavalo estava na volta anterior
+let liderAnterior = -1;
+let voltaAtual = 0;
+let estilo = "";
+let temporizador;
+
+// mostra 8.3 como 8,3
+function formatar(n) {
+    return n.toFixed(1).replace(".", ",");
+}
+
+function proximaVolta() {
+    let k = voltaAtual;   // posição da volta nos vetores (0 = primeira volta)
+    voltaAtual++;
+
+    // soma o tempo sorteado da volta no total de cada cavalo
+    for (let c = 0; c < nomes.length; c++) {
+        acumulado[c] = Math.round((acumulado[c] + temposVoltas[c][k]) * 10) / 10;
     }
 
-    if (erro != "") {
-        alert(erro);
+    // ordem dos cavalos (menor tempo total primeiro)
+    let ordem = [];
+    for (let c = 0; c < nomes.length; c++) {
+        ordem.push(c);
+    }
+    for (let i = 0; i < ordem.length; i++) {
+        for (let j = i + 1; j < ordem.length; j++) {
+            if (acumulado[ordem[j]] < acumulado[ordem[i]]) {
+                let aux = ordem[i];
+                ordem[i] = ordem[j];
+                ordem[j] = aux;
+            }
+        }
+    }
+
+    let lider = ordem[0];
+    let segundo = ordem[1];
+
+    // posição de cada cavalo na pista (em %): o líder anda 100/voltas por volta
+    // e os outros ficam atrás conforme a diferença de tempo para o líder
+    let progresso = [];
+    let avancos = [];
+    let maiorAvanco = 0;
+
+    for (let c = 0; c < nomes.length; c++) {
+        let atraso = (acumulado[c] - acumulado[lider]) / 8;
+        progresso.push(Math.round(100 / qtdVoltas * (voltaAtual - atraso) * 10) / 10);
+        avancos.push(Math.round((progresso[c] - progressoAnterior[c]) * 10) / 10);
+
+        if (avancos[c] > avancos[maiorAvanco]) {
+            maiorAvanco = c;
+        }
+    }
+
+    // placa da volta e pista
+    span_volta_atual.innerHTML = voltaAtual;
+    container_corrida.style.cssText = estilo + "; --volta-atual: " + voltaAtual;
+
+    for (let c = 0; c < nomes.length; c++) {
+        document.getElementById("cavalo_" + c).style.cssText = "--progresso: " + progresso[c];
+        document.getElementById("raia_" + c).className = "raia";
+    }
+    document.getElementById("raia_" + lider).className = "raia liderando";
+
+    // classificação: tempo total
+    ol_classificacao.innerHTML = "";
+    for (let i = 0; i < ordem.length; i++) {
+        let c = ordem[i];
+        ol_classificacao.innerHTML += '<li class="item-classificacao" data-raia="' + (c + 1) + '">' +
+            '<span class="classificacao-nome">' + nomes[c] + '</span>' +
+            '<span class="classificacao-distancia">' + formatar(acumulado[c]) + '</span></li>';
+    }
+
+    // registro da volta: tempo sorteado – tempo total
+    let bloco = '<li class="bloco-volta"><h5 class="bloco-volta-titulo">Volta ' + voltaAtual + '</h5><ul class="bloco-volta-avancos">';
+    for (let c = 0; c < nomes.length; c++) {
+        let classe = "avanco-cavalo";
+        if (c == maiorAvanco) {
+            classe = "avanco-cavalo maior-avanco";
+        }
+        bloco += '<li class="' + classe + '" data-raia="' + (c + 1) + '" style="--avanco: ' + avancos[c] + '">' +
+            '<span class="avanco-nome">' + nomes[c] + '</span>' +
+            '<span class="avanco-valor">' + formatar(temposVoltas[c][k]) + ' – ' + formatar(acumulado[c]) + '</span></li>';
+    }
+    bloco += '</ul>';
+
+    // quem está na frente e a diferença para o segundo
+    let diferenca = Math.round((acumulado[segundo] - acumulado[lider]) * 10) / 10;
+    let nota = "";
+
+    if (liderAnterior != -1 && lider != liderAnterior) {
+        nota = nomes[lider] + " passou " + nomes[liderAnterior] + " e assumiu a liderança. ";
+    }
+    if (diferenca == 0) {
+        nota += "Empate na liderança entre " + nomes[lider] + " e " + nomes[segundo];
     } else {
-        let nomes = [];
-        let acumulado = [];
-
-        mensagem.innerHTML = "<h2>Largada! " + qtd + " cavalos, " + voltas + " voltas</h2>";
-
-        for (let i = 0; i < qtd; i++) {
-            let nome = prompt("Digite o nome do cavalo " + (i + 1) + ":");
-            if (nome == null || nome == "") {
-                nome = "Cavalo 0" + (i + 1);
-            }
-            nomes.push(nome);
-            acumulado.push(0);
-        }
-
-        for (let volta = 1; volta <= voltas; volta++) {
-            let numVolta = "" + volta;
-            if (volta < 10) {
-                numVolta = "0" + volta;
-            }
-
-            let linha = "<div><b>Volta " + numVolta + "</b><br>";
-
-            for (let c = 0; c < qtd; c++) {
-                let tempo = Math.round((Math.random() * 2 + 7) * 10) / 10;
-                acumulado[c] = Math.round((acumulado[c] + tempo) * 10) / 10;
-
-                linha += nomes[c] + " – " + tempo.toFixed(1).replace(".", ",") + " – " + acumulado[c].toFixed(1).replace(".", ",");
-                if (c < qtd - 1) {
-                    linha += " – ";
-                }
-            }
-
-            mensagem.innerHTML += linha + "</div><br>";
-        }
+        nota += "Na frente: " + nomes[lider] + ", " + formatar(diferenca) + "s à frente de " + nomes[segundo];
     }
+
+    bloco += '<p class="bloco-volta-nota">' + nota + '</p></li>';
+    ol_registro_voltas.innerHTML = bloco + ol_registro_voltas.innerHTML;
+
+    progressoAnterior = progresso;
+    liderAnterior = lider;
+
+    // última volta: o líder é quem tem o menor tempo total
+    if (voltaAtual == qtdVoltas) {
+        clearInterval(temporizador);
+        container_corrida.className = "painel-corrida corrida-encerrada";
+        span_nome_vencedor.innerHTML = nomes[lider];
+    }
+}
+
+// ---------- início ----------
+if (nomes == null || temposVoltas == null || qtdVoltas < 1) {
+    div_raias.innerHTML = "Corrida não encontrada. Volte para a tela de inputs e de apostas.";
+} else {
+    div_raias.innerHTML = "";
+    ol_classificacao.innerHTML = "";
+    ol_registro_voltas.innerHTML = "";
+
+    for (let c = 0; c < nomes.length; c++) {
+        div_raias.innerHTML += '<div class="raia" id="raia_' + c + '">' +
+            '<span class="raia-nome">' + nomes[c] + '</span>' +
+            '<div class="raia-trilha" aria-hidden="true">' +
+            '<div class="cavalo" id="cavalo_' + c + '" style="--progresso: 0"><span class="cavalo-galope"></span></div>' +
+            '</div></div>';
+
+        acumulado.push(0);
+        progressoAnterior.push(0);
+    }
+
+    span_volta_atual.innerHTML = "";
+    span_total_voltas.innerHTML = qtdVoltas;
+
+    // variáveis que o CSS usa para desenhar a pista
+    estilo = "--total-voltas: " + qtdVoltas + "; --avanco-maximo: " + Math.ceil(100 / qtdVoltas * 1.25);
+    container_corrida.className = "painel-corrida correndo";
+    container_corrida.style.cssText = estilo + "; --volta-atual: 0";
+
+    // roda uma volta a cada 2 segundos
+    temporizador = setInterval(proximaVolta, 2000);
 }
 </script>
 </body>
