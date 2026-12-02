@@ -15,15 +15,15 @@
   </header>
 
   <!-- ===== PÓDIO ===== -->
-  <section class="podio" aria-label="Pódio da corrida">
+  <section id="section_podio" class="podio" aria-label="Pódio da corrida">
 
-    <article class="lugar p2">
-      <div class="cavalo"><img src="IMG_CAVALO_2" alt="Cavalo em segundo lugar"></div>
-      <h3 class="nome">NOME_CAVALO_2</h3>
-      <div class="degrau"><span class="num">II</span><span class="tempo">TEMPO_2</span></div>
+    <article id="article_lugar_2" class="lugar p2">
+      <div class="cavalo"><img id="img_cavalo_2" src="" alt="Cavalo em segundo lugar"></div>
+      <h3 id="h3_nome_2" class="nome"></h3>
+      <div class="degrau"><span class="num">II</span><span id="span_resumo_2" class="tempo"></span></div>
     </article>
 
-    <article class="lugar p1">
+    <article id="article_lugar_1" class="lugar p1">
       <div class="cavalo">
         <span class="coroa" aria-hidden="true">
           <svg viewBox="0 0 120 44"><g fill="#5c6b2a" stroke="#2a1a10" stroke-width="1.5">
@@ -31,109 +31,165 @@
             <path d="M60 40c20 0 42-10 52-32-14 2-26 8-34 16-6 6-12 10-18 16z"/></g>
             <circle cx="60" cy="36" r="5" fill="#d9a93b" stroke="#2a1a10" stroke-width="1.5"/></svg>
         </span>
-        <img src="IMG_CAVALO_1" alt="Cavalo vencedor">
+        <img id="img_cavalo_1" src="" alt="Cavalo vencedor">
       </div>
-      <h3 class="nome">NOME_CAVALO_1</h3>
-      <div class="degrau"><span class="num">I</span><span class="tempo">TEMPO_1</span></div>
+      <h3 id="h3_nome_1" class="nome"></h3>
+      <div class="degrau"><span class="num">I</span><span id="span_resumo_1" class="tempo"></span></div>
     </article>
 
-    <article class="lugar p3">
-      <div class="cavalo"><img src="IMG_CAVALO_3" alt="Cavalo em terceiro lugar"></div>
-      <h3 class="nome">NOME_CAVALO_3</h3>
-      <div class="degrau"><span class="num">III</span><span class="tempo">TEMPO_3</span></div>
+    <article id="article_lugar_3" class="lugar p3">
+      <div class="cavalo"><img id="img_cavalo_3" src="" alt="Cavalo em terceiro lugar"></div>
+      <h3 id="h3_nome_3" class="nome"></h3>
+      <div class="degrau"><span class="num">III</span><span id="span_resumo_3" class="tempo"></span></div>
     </article>
 
   </section>
-  <div class="chao"></div>
+  <div id="div_chao" class="chao"></div>
 
   <!-- ===== RESULTADO DA APOSTA ===== -->
-  <p class="veredito">
-    <strong id="span_resultado"></strong>
-    <span id="span_apostados"></span>
+  <p id="p_veredito" class="veredito">
+    <strong id="strong_veredito"></strong>
+    <span id="span_veredito"></span>
   </p>
 
   <!-- ===== DADOS DA PARTIDA ===== -->
-  <section class="secao" aria-labelledby="t-dados">
+  <section id="section_dados" class="secao" aria-labelledby="t-dados">
     <h2 id="t-dados">Dados da partida</h2>
     <dl class="dados">
-      <div class="dado"><dt>Cavalos</dt><dd>DADO_NUM_CAVALOS</dd></div>
-      <div class="dado"><dt>Voltas</dt><dd>DADO_NUM_VOLTAS</dd></div>
-      <div class="dado"><dt>Sua aposta</dt><dd id="span_apostados_dados"></dd></div>
-      <div class="dado"><dt>Saldo final</dt><dd id="span_saldo_final"></dd></div>
-      <div class="dado vit"><dt>Campeão</dt><dd>NOME_CAVALO_1</dd></div>
-      <div class="dado"><dt>Duração da corrida</dt><dd>DADO_DURACAO</dd></div>
-      <div class="dado"><dt>Volta mais rápida</dt><dd>DADO_MELHOR_VOLTA</dd></div>
+      <div class="dado"><dt>Cavalos</dt><dd id="dd_num_cavalos"></dd></div>
+      <div class="dado"><dt>Voltas</dt><dd id="dd_num_voltas"></dd></div>
+      <div class="dado"><dt>Sua aposta</dt><dd id="dd_aposta"></dd></div>
+      <div class="dado"><dt>Saldo final</dt><dd id="dd_saldo_final"></dd></div>
+      <div class="dado vit"><dt>Campeão</dt><dd id="dd_campeao"></dd></div>
     </dl>
   </section>
 
   <!-- ===== REVISÃO DA PARTIDA ===== -->
-  <section class="secao" aria-labelledby="t-revisao">
+  <section id="section_revisao" class="secao" aria-labelledby="t-revisao">
     <h2 id="t-revisao">Revisão da corrida</h2>
     <div class="rolo">
       <table>
-        <caption>⚑ marca o cavalo em que você apostou. Posição ao fim de cada volta.</caption>
         <thead>
-          <tr>
-            <th scope="col">Pos.</th>
-            <th scope="col">Cavalo</th>
-            <th scope="col">Volta 1</th>
-            <th scope="col">Volta 2</th>
-            <th scope="col">Volta 3</th>
-            <th scope="col">Tempo total</th>
-          </tr>
+          <tr><th>Pos.</th><th>Cavalo</th><th>Vitórias</th><th>Tempo total</th></tr>
         </thead>
-        <!-- Repita uma <tr> por cavalo. Classe "vencedor" no 1º lugar e "apostado" no cavalo da aposta. -->
-        <tbody>
-          <tr class="vencedor">
-            <th scope="row">I</th><td>NOME_CAVALO_1</td><td>DADO_TABELA</td><td>DADO_TABELA</td><td>DADO_TABELA</td><td>DADO_TABELA</td>
-          </tr>
-          <tr class="apostado">
-            <th scope="row">II</th><td>NOME_CAVALO_2</td><td>DADO_TABELA</td><td>DADO_TABELA</td><td>DADO_TABELA</td><td>DADO_TABELA</td>
-          </tr>
-          <tr>
-            <th scope="row">III</th><td>NOME_CAVALO_3</td><td>DADO_TABELA</td><td>DADO_TABELA</td><td>DADO_TABELA</td><td>DADO_TABELA</td>
-          </tr>
-          <tr>
-            <th scope="row">IV</th><td>NOME_CAVALO_4</td><td>DADO_TABELA</td><td>DADO_TABELA</td><td>DADO_TABELA</td><td>DADO_TABELA</td>
-          </tr>
-          <tr>
-            <th scope="row">V</th><td>NOME_CAVALO_5</td><td>DADO_TABELA</td><td>DADO_TABELA</td><td>DADO_TABELA</td><td>DADO_TABELA</td>
-          </tr>
-        </tbody>
+        <tbody id="tbody_revisao"></tbody>
       </table>
     </div>
   </section>
 
   <!-- ===== AÇÕES ===== -->
   <nav class="acoes" aria-label="Próximos passos">
-    <a class="botao" href="#"><span>ITERVM</span></a>
-    <a class="botao sec" href="#"><span>INITIVM</span></a>
+    <a class="botao" href="inputs.html" title="JOGAR NOVAMENTE"><span>ITERVM</span></a>
+    <a class="botao sec" href="home.html" title="TELA INICIAL"><span>INITIVM</span></a>
   </nav>
 
 </main>
+
 <script>
-    let saldoFinal = Number(localStorage.getItem("saldo") || 500);
-    let ganho = Number(localStorage.getItem("saldoGanho") || 0);
-    let apostados = localStorage.getItem("apostadosNomes") || "";
+    let listaCavalos, qtdVoltas, temposVoltas, saldoFinal, ganho, apostados;
 
-    span_saldo_final.innerHTML = `R$ ${saldoFinal}`;
+    listaCavalos = JSON.parse(localStorage.getItem("listaCavalos") || "[]");
+    qtdVoltas = Number(localStorage.getItem("qtdVoltas") || 0);
+    temposVoltas = JSON.parse(localStorage.getItem("temposVoltas") || "[]");
 
-    if (apostados == "") {
-        span_resultado.innerHTML = "Você não apostou nesta corrida";
-        span_apostados.innerHTML = "";
-        span_apostados_dados.innerHTML = "Nenhuma aposta";
-    } else if (ganho > 0) {
-        span_resultado.innerHTML = `Você ganhou R$ ${ganho}!`;
-        span_apostados.innerHTML = `Você apostou em ${apostados}`;
-        span_apostados_dados.innerHTML = apostados;
-    } else if (ganho == 0) {
-        span_resultado.innerHTML = "Você não ganhou nem perdeu";
-        span_apostados.innerHTML = `Você apostou em ${apostados}`;
-        span_apostados_dados.innerHTML = apostados;
+    // dados da aposta (gravados pela tela aposta.html)
+    saldoFinal = Number(localStorage.getItem("saldo") || 500);
+    ganho = Number(localStorage.getItem("saldoGanho") || 0);
+    apostados = localStorage.getItem("apostadosNomes") || "";
+    
+
+    // --------- OBJETO CAVALO ---------
+    let cavalos = [];
+    for (let i = 0; i < listaCavalos.length; i++) {
+        cavalos.push({
+            numero: i + 1,
+            nome: listaCavalos[i],
+            imagem: "img/cavalo" + (i + 1) + ".svg",
+            tempoTotal: 0,
+            vitorias: 0
+        });
+    }
+
+    // --------- TEMPO TOTAL + VENCEDOR DE CADA VOLTA ---------
+    for (let volta = 0; volta < temposVoltas.length; volta++) {
+        let vencedor = cavalos[0];
+        let menorTempo = temposVoltas[volta][0];
+
+        for (let i = 0; i < listaCavalos.length; i++) {
+            let cavalo = cavalos[i];
+            let tempo = temposVoltas[volta][i];
+
+            cavalo.tempoTotal = cavalo.tempoTotal + tempo;
+
+            if (tempo < menorTempo) {
+                menorTempo = tempo;
+                vencedor = cavalo;
+            }
+        }
+
+        vencedor.vitorias++;
+    }
+
+    // --------- ORDENAçÃO ---------
+    let principal = cavalos.slice(); // nova referencia
+    let ordem = [];
+    while (principal.length > 0) {
+        let menor = 0;
+        for (let i = 1; i < principal.length; i++) {
+            if (principal[i].tempoTotal < principal[menor].tempoTotal) {
+                menor = i;
+            }
+        }
+
+        // adiciona na ordem e tira da principal
+        ordem.push(principal[menor]);
+        principal.splice(menor, 1);
+    }
+
+    // ---------- PóDIO ToP --------
+    h3_nome_1.innerHTML = ordem[0].nome;
+    span_resumo_1.innerHTML = ordem[0].tempoTotal.toFixed(1) + "s";
+    img_cavalo_1.src = ordem[0].imagem;
+
+    h3_nome_2.innerHTML = ordem[1].nome;
+    span_resumo_2.innerHTML = ordem[1].tempoTotal.toFixed(1) + "s";
+    img_cavalo_2.src = ordem[1].imagem;
+
+    if (listaCavalos.length >= 3) {
+        h3_nome_3.innerHTML = ordem[2].nome;
+        span_resumo_3.innerHTML = ordem[2].tempoTotal.toFixed(1) + "s";
+        img_cavalo_3.src = ordem[2].imagem;
     } else {
-        span_resultado.innerHTML = `Você perdeu R$ ${-ganho}`;
-        span_apostados.innerHTML = `Você apostou em ${apostados}`;
-        span_apostados_dados.innerHTML = apostados;
+        article_lugar_3.style.display = "none";
+    }
+
+    // ------------- APOSTA ----------------
+    if (apostados == "") {
+        strong_veredito.innerHTML = "Você não apostou nesta corrida";
+        span_veredito.innerHTML = "";
+        dd_aposta.innerHTML = "Nenhuma aposta";
+    } else {
+        if (ganho > 0) {
+            strong_veredito.innerHTML = "Você ganhou R$ " + ganho + "!";
+        } else if (ganho == 0) {
+            strong_veredito.innerHTML = "Você não ganhou nem perdeu";
+        } else {
+            strong_veredito.innerHTML = "Você perdeu R$ " + (-ganho);
+        }
+        span_veredito.innerHTML = "Você apostou em " + apostados;
+        dd_aposta.innerHTML = apostados;
+    }
+
+    // ----------- DADOS DA PARTIDA -------------------
+    dd_num_cavalos.innerHTML = listaCavalos.length;
+    dd_num_voltas.innerHTML = qtdVoltas;
+    dd_saldo_final.innerHTML = "R$ " + saldoFinal;
+    dd_campeao.innerHTML = ordem[0].nome;
+
+    // ------ REVISÃO DA CORRIDA ------------
+    for (let i = 0; i < ordem.length; i++) {
+        let cavalo = ordem[i];
+        tbody_revisao.innerHTML += "<tr><th>" + (i + 1) + "º</th><td>" + cavalo.nome + "</td><td>" + cavalo.vitorias + "</td><td>" + cavalo.tempoTotal.toFixed(1) + "s</td></tr>";
     }
 </script>
 </body>
