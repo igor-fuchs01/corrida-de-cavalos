@@ -10,276 +10,271 @@
     <h1>Circus Maximus</h1>
     <h2>A Corrida</h2>
 
-    <!-- Container da corrida: recebe .correndo e .corrida-encerrada.
-         --total-voltas e --volta-atual (exemplo: 7 e 3) desenham os marcos de volta na pista;
-         --avanco-maximo e o avanço que enche a barra nos blocos de volta -->
-    <main id="container_corrida" class="painel-corrida" style="--total-voltas: 7; --volta-atual: 3; --avanco-maximo: 20">
+    <!-- Container da corrida: o JS coloca .correndo / .corrida-encerrada
+         e as variáveis --total-voltas, --volta-atual, --avanco-maximo e --duracao-rodada -->
+    <main id="container_corrida" class="painel-corrida">
 
         <!-- Placa da volta atual -->
         <div class="placa-volta" aria-live="polite">
             <span class="placa-rotulo">Volta</span>
-            <span id="span_volta_atual" class="placa-numero">III</span>
+            <span id="span_volta_atual" class="placa-numero">—</span>
             <span class="placa-separador">de</span>
-            <span id="span_total_voltas" class="placa-numero">VII</span>
+            <span id="span_total_voltas" class="placa-numero">—</span>
         </div>
 
-        <!-- Pista com uma raia por cavalo (2 a 6) -->
+        <!-- Pista com uma raia por cavalo (2 a 6), gerada pelo JS -->
         <section id="div_pista" class="painel pista">
             <h3 class="painel-titulo">❖ Hipódromo</h3>
-
-            <!-- As raias abaixo são exemplos: o JS vai gerá-las -->
-            <div id="div_raias" class="pista-raias">
-                <div class="raia">
-                    <span class="raia-nome">Incitatus</span>
-                    <div class="raia-trilha" aria-hidden="true">
-                        <div class="cavalo" style="--progresso: 22"><span class="cavalo-galope"></span></div>
-                    </div>
-                </div>
-
-                <div class="raia">
-                    <span class="raia-nome">Aquilo</span>
-                    <div class="raia-trilha" aria-hidden="true">
-                        <div class="cavalo" style="--progresso: 38"><span class="cavalo-galope"></span></div>
-                    </div>
-                </div>
-
-                <div class="raia liderando">
-                    <span class="raia-nome">Bucéfalo</span>
-                    <div class="raia-trilha" aria-hidden="true">
-                        <div class="cavalo" style="--progresso: 41"><span class="cavalo-galope"></span></div>
-                    </div>
-                </div>
-
-                <div class="raia">
-                    <span class="raia-nome">Tigris</span>
-                    <div class="raia-trilha" aria-hidden="true">
-                        <div class="cavalo" style="--progresso: 31"><span class="cavalo-galope"></span></div>
-                    </div>
-                </div>
-            </div>
+            <div id="div_raias" class="pista-raias"></div>
         </section>
 
-        <!-- Classificação e registro das voltas (itens de exemplo: o JS vai gerá-los) -->
+        <!-- Classificação e registro das voltas, gerados pelo JS -->
         <section class="painel painel-registro">
             <h3 class="painel-titulo">❖ Registro da Corrida</h3>
 
             <div class="registro-corpo">
                 <div class="registro-coluna">
                     <h4 class="painel-subtitulo">Classificação</h4>
-                    <ol id="ol_classificacao" class="lista-classificacao">
-                        <li class="item-classificacao" data-raia="3">
-                            <span class="classificacao-nome">Bucéfalo</span>
-                            <span class="classificacao-distancia">41</span>
-                        </li>
-                        <li class="item-classificacao" data-raia="2">
-                            <span class="classificacao-nome">Aquilo</span>
-                            <span class="classificacao-distancia">38</span>
-                        </li>
-                        <li class="item-classificacao" data-raia="4">
-                            <span class="classificacao-nome">Tigris</span>
-                            <span class="classificacao-distancia">31</span>
-                        </li>
-                        <li class="item-classificacao" data-raia="1">
-                            <span class="classificacao-nome">Incitatus</span>
-                            <span class="classificacao-distancia">22</span>
-                        </li>
-                    </ol>
+                    <ol id="ol_classificacao" class="lista-classificacao"></ol>
                 </div>
 
                 <div class="registro-coluna">
                     <h4 class="painel-subtitulo">Registro das Voltas</h4>
-                    <!-- Um bloco por volta, a mais nova primeiro (exemplos: o JS vai gerá-los) -->
-                    <ol id="ol_registro_voltas" class="lista-voltas">
-                        <li class="bloco-volta">
-                            <h5 class="bloco-volta-titulo">Volta III</h5>
-                            <ul class="bloco-volta-avancos">
-                                <li class="avanco-cavalo" data-raia="1" style="--avanco: 6"><span class="avanco-nome">Incitatus</span><span class="avanco-valor">6</span></li>
-                                <li class="avanco-cavalo" data-raia="2" style="--avanco: 11"><span class="avanco-nome">Aquilo</span><span class="avanco-valor">11</span></li>
-                                <li class="avanco-cavalo maior-avanco" data-raia="3" style="--avanco: 15"><span class="avanco-nome">Bucéfalo</span><span class="avanco-valor">15</span></li>
-                                <li class="avanco-cavalo" data-raia="4" style="--avanco: 9"><span class="avanco-nome">Tigris</span><span class="avanco-valor">9</span></li>
-                            </ul>
-                            <p class="bloco-volta-nota">Bucéfalo passou Aquilo e assumiu a liderança</p>
-                        </li>
-                        <li class="bloco-volta">
-                            <h5 class="bloco-volta-titulo">Volta II</h5>
-                            <ul class="bloco-volta-avancos">
-                                <li class="avanco-cavalo" data-raia="1" style="--avanco: 7"><span class="avanco-nome">Incitatus</span><span class="avanco-valor">7</span></li>
-                                <li class="avanco-cavalo maior-avanco" data-raia="2" style="--avanco: 14"><span class="avanco-nome">Aquilo</span><span class="avanco-valor">14</span></li>
-                                <li class="avanco-cavalo" data-raia="3" style="--avanco: 12"><span class="avanco-nome">Bucéfalo</span><span class="avanco-valor">12</span></li>
-                                <li class="avanco-cavalo" data-raia="4" style="--avanco: 10"><span class="avanco-nome">Tigris</span><span class="avanco-valor">10</span></li>
-                            </ul>
-                        </li>
-                        <li class="bloco-volta">
-                            <h5 class="bloco-volta-titulo">Volta I</h5>
-                            <ul class="bloco-volta-avancos">
-                                <li class="avanco-cavalo" data-raia="1" style="--avanco: 9"><span class="avanco-nome">Incitatus</span><span class="avanco-valor">9</span></li>
-                                <li class="avanco-cavalo" data-raia="2" style="--avanco: 13"><span class="avanco-nome">Aquilo</span><span class="avanco-valor">13</span></li>
-                                <li class="avanco-cavalo maior-avanco" data-raia="3" style="--avanco: 14"><span class="avanco-nome">Bucéfalo</span><span class="avanco-valor">14</span></li>
-                                <li class="avanco-cavalo" data-raia="4" style="--avanco: 12"><span class="avanco-nome">Tigris</span><span class="avanco-valor">12</span></li>
-                            </ul>
-                        </li>
-                    </ol>
+                    <!-- Um bloco por volta, a mais nova primeiro -->
+                    <ol id="ol_registro_voltas" class="lista-voltas"></ol>
                 </div>
             </div>
         </section>
 
         <!-- Anúncio final e botão: só aparecem com .corrida-encerrada -->
         <div id="div_anuncio_vencedor" class="anuncio-vencedor" aria-live="polite">
-            <span id="span_nome_vencedor">Bucéfalo</span> vence a corrida no Circus Maximus!
+            <span id="span_nome_vencedor"></span> vence a corrida no Circus Maximus!
         </div>
 
-        <a class="btn-start" href="podio.html">VER PÓDIO</a>
+        <a id="a_proxima_tela" class="btn-start" href="podio.html">VER PÓDIO</a>
     </main>
 
 <script>
-  let nomes = JSON.parse(localStorage.getItem("listaCavalos"));
-let qtdVoltas = Number(localStorage.getItem("qtdVoltas"));
-let temposVoltas = JSON.parse(localStorage.getItem("temposVoltas"));
+    /* =====================================================================
+       LÓGICA DA CORRIDA
+       Lê do localStorage (gravado em inputs.html e aposta.html):
+       - listaCavalos  -> vetor com os nomes
+       - qtdVoltas     -> número de voltas
+       - temposVoltas  -> temposVoltas[volta][cavalo] = tempo da volta (s)
+       Quem tem o menor tempo total vence (mesma regra da aposta e do pódio).
+       ===================================================================== */
 
-let acumulado = [];          // tempo total de cada cavalo
-let progressoAnterior = [];  // até onde cada cavalo estava na volta anterior
-let liderAnterior = -1;
-let voltaAtual = 0;
-let estilo = "";
-let temporizador;
+    let nomes = JSON.parse(localStorage.getItem("listaCavalos") || "null");
+    let qtdVoltas = Number(localStorage.getItem("qtdVoltas"));
+    let temposVoltas = JSON.parse(localStorage.getItem("temposVoltas") || "null");
 
-// mostra 8.3 como 8,3
-function formatar(n) {
-    return n.toFixed(1).replace(".", ",");
-}
+    let INTERVALO_VOLTA = 2000;     // ms entre uma volta e outra
+    let SEGUNDOS_POR_VOLTA = 8;     // tempo médio de uma volta (converte atraso em distância)
 
-function proximaVolta() {
-    let k = voltaAtual;   // posição da volta nos vetores (0 = primeira volta)
-    voltaAtual++;
+    let acumulado = [];             // tempo total de cada cavalo
+    let progressoAnterior = [];     // posição (0 a 100) de cada cavalo na volta anterior
+    let liderAnterior = -1;
+    let voltaAtual = 0;
+    let temporizador;
 
-    // soma o tempo sorteado da volta no total de cada cavalo
-    for (let c = 0; c < nomes.length; c++) {
-        acumulado[c] = Math.round((acumulado[c] + temposVoltas[c][k]) * 10) / 10;
+    // mostra 8.3 como 8,3
+    function formatar(n) {
+        return n.toFixed(1).replace(".", ",");
     }
 
-    // ordem dos cavalos (menor tempo total primeiro)
-    let ordem = [];
-    for (let c = 0; c < nomes.length; c++) {
-        ordem.push(c);
-    }
-    for (let i = 0; i < ordem.length; i++) {
-        for (let j = i + 1; j < ordem.length; j++) {
-            if (acumulado[ordem[j]] < acumulado[ordem[i]]) {
-                let aux = ordem[i];
-                ordem[i] = ordem[j];
-                ordem[j] = aux;
+    // 7 -> VII (a placa e os blocos de volta usam números romanos)
+    function romano(n) {
+        if (n < 1 || n > 3999) {
+            return String(n);
+        }
+        let valores = [1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1];
+        let letras = ["M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"];
+        let texto = "";
+        for (let i = 0; i < valores.length; i++) {
+            while (n >= valores[i]) {
+                texto += letras[i];
+                n -= valores[i];
             }
         }
+        return texto;
     }
 
-    let lider = ordem[0];
-    let segundo = ordem[1];
+    // evita que um nome com < ou & quebre o HTML
+    function protegerTexto(texto) {
+        return String(texto)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+    }
 
-    // posição de cada cavalo na pista (em %): o líder anda 100/voltas por volta
-    // e os outros ficam atrás conforme a diferença de tempo para o líder
-    let progresso = [];
-    let avancos = [];
-    let maiorAvanco = 0;
+    // confere se os dados salvos batem com a corrida (evita usar tempos de outra partida)
+    function dadosValidos() {
+        if (!Array.isArray(nomes) || nomes.length < 2 || !Array.isArray(temposVoltas) || qtdVoltas < 1) {
+            return false;
+        }
+        if (temposVoltas.length != qtdVoltas) {
+            return false;
+        }
+        for (let v = 0; v < temposVoltas.length; v++) {
+            if (!Array.isArray(temposVoltas[v]) || temposVoltas[v].length != nomes.length) {
+                return false;
+            }
+        }
+        return true;
+    }
 
-    for (let c = 0; c < nomes.length; c++) {
-        let atraso = (acumulado[c] - acumulado[lider]) / 8;
-        progresso.push(Math.round(100 / qtdVoltas * (voltaAtual - atraso) * 10) / 10);
-        avancos.push(Math.round((progresso[c] - progressoAnterior[c]) * 10) / 10);
+    function proximaVolta() {
+        let k = voltaAtual;   // posição da volta no vetor (0 = primeira volta)
+        voltaAtual++;
 
-        if (avancos[c] > avancos[maiorAvanco]) {
-            maiorAvanco = c;
+        // soma o tempo sorteado da volta no total de cada cavalo
+        for (let c = 0; c < nomes.length; c++) {
+            acumulado[c] = Math.round((acumulado[c] + temposVoltas[k][c]) * 10) / 10;
+        }
+
+        // ordem dos cavalos (menor tempo total primeiro; no empate fica a raia menor)
+        let ordem = [];
+        for (let c = 0; c < nomes.length; c++) {
+            ordem.push(c);
+        }
+        for (let i = 0; i < ordem.length; i++) {
+            for (let j = i + 1; j < ordem.length; j++) {
+                if (acumulado[ordem[j]] < acumulado[ordem[i]] ||
+                    (acumulado[ordem[j]] == acumulado[ordem[i]] && ordem[j] < ordem[i])) {
+                    let aux = ordem[i];
+                    ordem[i] = ordem[j];
+                    ordem[j] = aux;
+                }
+            }
+        }
+
+        let lider = ordem[0];
+        let segundo = ordem[1];
+
+        // posição de cada cavalo na pista (0 a 100): o líder anda 100/voltas por volta
+        // e os outros ficam atrás conforme a diferença de tempo para o líder
+        let progresso = [];
+        let avancos = [];
+        let voltaMaisRapida = 0;   // quem fez o menor tempo nesta volta
+
+        for (let c = 0; c < nomes.length; c++) {
+            let atraso = (acumulado[c] - acumulado[lider]) / SEGUNDOS_POR_VOLTA;
+            let posicao = Math.round(100 / qtdVoltas * (voltaAtual - atraso) * 10) / 10;
+            if (posicao < 0) {
+                posicao = 0;
+            }
+            progresso.push(posicao);
+            avancos.push(Math.max(0, Math.round((posicao - progressoAnterior[c]) * 10) / 10));
+
+            if (temposVoltas[k][c] < temposVoltas[k][voltaMaisRapida]) {
+                voltaMaisRapida = c;
+            }
+        }
+
+        // placa da volta e marcos na pista
+        span_volta_atual.innerHTML = romano(voltaAtual);
+        container_corrida.style.setProperty("--volta-atual", voltaAtual);
+
+        // move os cavalos e marca quem está na frente
+        for (let c = 0; c < nomes.length; c++) {
+            document.getElementById("cavalo_" + c).style.setProperty("--progresso", progresso[c]);
+            document.getElementById("raia_" + c).className = "raia";
+        }
+        document.getElementById("raia_" + lider).className = "raia liderando";
+
+        // classificação: líder com o tempo total, os outros com a diferença para o líder
+        let htmlClassificacao = "";
+        for (let i = 0; i < ordem.length; i++) {
+            let c = ordem[i];
+            let tempoTexto = formatar(acumulado[c]) + "s";
+            if (i > 0) {
+                tempoTexto = "+" + formatar(Math.round((acumulado[c] - acumulado[lider]) * 10) / 10) + "s";
+            }
+            htmlClassificacao += '<li class="item-classificacao" data-raia="' + (c + 1) + '">' +
+                '<span class="classificacao-nome">' + protegerTexto(nomes[c]) + '</span>' +
+                '<span class="classificacao-distancia">' + tempoTexto + '</span></li>';
+        }
+        ol_classificacao.innerHTML = htmlClassificacao;
+
+        // registro da volta: tempo de cada cavalo nesta volta (a barra mostra quanto ele andou)
+        let bloco = '<li class="bloco-volta"><h5 class="bloco-volta-titulo">Volta ' + romano(voltaAtual) + '</h5>' +
+            '<ul class="bloco-volta-avancos">';
+        for (let c = 0; c < nomes.length; c++) {
+            let classe = "avanco-cavalo";
+            if (c == voltaMaisRapida) {
+                classe = "avanco-cavalo maior-avanco";
+            }
+            bloco += '<li class="' + classe + '" data-raia="' + (c + 1) + '" style="--avanco: ' + avancos[c] + '">' +
+                '<span class="avanco-nome">' + protegerTexto(nomes[c]) + '</span>' +
+                '<span class="avanco-valor">' + formatar(temposVoltas[k][c]) + 's</span></li>';
+        }
+        bloco += '</ul>';
+
+        // quem está na frente e a diferença para o segundo
+        let diferenca = Math.round((acumulado[segundo] - acumulado[lider]) * 10) / 10;
+        let nota = "";
+
+        if (liderAnterior != -1 && lider != liderAnterior) {
+            nota = protegerTexto(nomes[lider]) + " passou " + protegerTexto(nomes[liderAnterior]) + " e assumiu a liderança. ";
+        }
+        if (diferenca == 0) {
+            nota += "Empate na liderança entre " + protegerTexto(nomes[lider]) + " e " + protegerTexto(nomes[segundo]) + ".";
+        } else {
+            nota += "Na frente: " + protegerTexto(nomes[lider]) + ", " + formatar(diferenca) + "s à frente de " + protegerTexto(nomes[segundo]) + ".";
+        }
+
+        bloco += '<p class="bloco-volta-nota">' + nota + '</p></li>';
+        ol_registro_voltas.insertAdjacentHTML("afterbegin", bloco);
+
+        progressoAnterior = progresso;
+        liderAnterior = lider;
+
+        // última volta: vence quem tem o menor tempo total
+        if (voltaAtual == qtdVoltas) {
+            clearInterval(temporizador);
+            document.getElementById("raia_" + lider).className = "raia vencedor";
+            container_corrida.classList.remove("correndo");
+            container_corrida.classList.add("corrida-encerrada");
+            span_nome_vencedor.innerHTML = protegerTexto(nomes[lider]);
         }
     }
 
-    // placa da volta e pista
-    span_volta_atual.innerHTML = voltaAtual;
-    container_corrida.style.cssText = estilo + "; --volta-atual: " + voltaAtual;
-
-    for (let c = 0; c < nomes.length; c++) {
-        document.getElementById("cavalo_" + c).style.cssText = "--progresso: " + progresso[c];
-        document.getElementById("raia_" + c).className = "raia";
-    }
-    document.getElementById("raia_" + lider).className = "raia liderando";
-
-    // classificação: tempo total
-    ol_classificacao.innerHTML = "";
-    for (let i = 0; i < ordem.length; i++) {
-        let c = ordem[i];
-        ol_classificacao.innerHTML += '<li class="item-classificacao" data-raia="' + (c + 1) + '">' +
-            '<span class="classificacao-nome">' + nomes[c] + '</span>' +
-            '<span class="classificacao-distancia">' + formatar(acumulado[c]) + '</span></li>';
-    }
-
-    // registro da volta: tempo sorteado – tempo total
-    let bloco = '<li class="bloco-volta"><h5 class="bloco-volta-titulo">Volta ' + voltaAtual + '</h5><ul class="bloco-volta-avancos">';
-    for (let c = 0; c < nomes.length; c++) {
-        let classe = "avanco-cavalo";
-        if (c == maiorAvanco) {
-            classe = "avanco-cavalo maior-avanco";
-        }
-        bloco += '<li class="' + classe + '" data-raia="' + (c + 1) + '" style="--avanco: ' + avancos[c] + '">' +
-            '<span class="avanco-nome">' + nomes[c] + '</span>' +
-            '<span class="avanco-valor">' + formatar(temposVoltas[c][k]) + ' – ' + formatar(acumulado[c]) + '</span></li>';
-    }
-    bloco += '</ul>';
-
-    // quem está na frente e a diferença para o segundo
-    let diferenca = Math.round((acumulado[segundo] - acumulado[lider]) * 10) / 10;
-    let nota = "";
-
-    if (liderAnterior != -1 && lider != liderAnterior) {
-        nota = nomes[lider] + " passou " + nomes[liderAnterior] + " e assumiu a liderança. ";
-    }
-    if (diferenca == 0) {
-        nota += "Empate na liderança entre " + nomes[lider] + " e " + nomes[segundo];
+    // ---------- início ----------
+    if (!dadosValidos()) {
+        // sem dados da corrida: avisa e o botão leva de volta para a configuração
+        div_raias.innerHTML = '<p class="bloco-volta-nota">Corrida não encontrada. Configure os cavalos e faça suas apostas antes de largar.</p>';
+        span_nome_vencedor.innerHTML = "Ninguém";
+        a_proxima_tela.href = "inputs.html";
+        a_proxima_tela.innerHTML = "CONFIGURAR CORRIDA";
+        container_corrida.classList.add("corrida-encerrada");
     } else {
-        nota += "Na frente: " + nomes[lider] + ", " + formatar(diferenca) + "s à frente de " + nomes[segundo];
+        let htmlRaias = "";
+        for (let c = 0; c < nomes.length; c++) {
+            htmlRaias += '<div class="raia" id="raia_' + c + '">' +
+                '<span class="raia-nome">' + protegerTexto(nomes[c]) + '</span>' +
+                '<div class="raia-trilha" aria-hidden="true">' +
+                '<div class="cavalo" id="cavalo_' + c + '" style="--progresso: 0"><span class="cavalo-galope"></span></div>' +
+                '</div></div>';
+
+            acumulado.push(0);
+            progressoAnterior.push(0);
+        }
+        div_raias.innerHTML = htmlRaias;
+
+        span_total_voltas.innerHTML = romano(qtdVoltas);
+
+        // variáveis que o CSS usa para desenhar a pista e as barras de avanço
+        container_corrida.style.setProperty("--total-voltas", qtdVoltas);
+        container_corrida.style.setProperty("--volta-atual", 0);
+        container_corrida.style.setProperty("--avanco-maximo", Math.ceil(100 / qtdVoltas * 1.25));
+        // o deslocamento dura quase o intervalo inteiro: os cavalos não param entre as voltas
+        container_corrida.style.setProperty("--duracao-rodada", (INTERVALO_VOLTA * 0.9 / 1000) + "s");
+        container_corrida.classList.add("correndo");
+
+        // roda uma volta a cada INTERVALO_VOLTA
+        temporizador = setInterval(proximaVolta, INTERVALO_VOLTA);
     }
-
-    bloco += '<p class="bloco-volta-nota">' + nota + '</p></li>';
-    ol_registro_voltas.innerHTML = bloco + ol_registro_voltas.innerHTML;
-
-    progressoAnterior = progresso;
-    liderAnterior = lider;
-
-    // última volta: o líder é quem tem o menor tempo total
-    if (voltaAtual == qtdVoltas) {
-        clearInterval(temporizador);
-        container_corrida.className = "painel-corrida corrida-encerrada";
-        span_nome_vencedor.innerHTML = nomes[lider];
-    }
-}
-
-// ---------- início ----------
-if (nomes == null || temposVoltas == null || qtdVoltas < 1) {
-    div_raias.innerHTML = "Corrida não encontrada. Volte para a tela de inputs e de apostas.";
-} else {
-    div_raias.innerHTML = "";
-    ol_classificacao.innerHTML = "";
-    ol_registro_voltas.innerHTML = "";
-
-    for (let c = 0; c < nomes.length; c++) {
-        div_raias.innerHTML += '<div class="raia" id="raia_' + c + '">' +
-            '<span class="raia-nome">' + nomes[c] + '</span>' +
-            '<div class="raia-trilha" aria-hidden="true">' +
-            '<div class="cavalo" id="cavalo_' + c + '" style="--progresso: 0"><span class="cavalo-galope"></span></div>' +
-            '</div></div>';
-
-        acumulado.push(0);
-        progressoAnterior.push(0);
-    }
-
-    span_volta_atual.innerHTML = "";
-    span_total_voltas.innerHTML = qtdVoltas;
-
-    // variáveis que o CSS usa para desenhar a pista
-    estilo = "--total-voltas: " + qtdVoltas + "; --avanco-maximo: " + Math.ceil(100 / qtdVoltas * 1.25);
-    container_corrida.className = "painel-corrida correndo";
-    container_corrida.style.cssText = estilo + "; --volta-atual: 0";
-
-    // roda uma volta a cada 2 segundos
-    temporizador = setInterval(proximaVolta, 2000);
-}
 </script>
 </body>
 </html>

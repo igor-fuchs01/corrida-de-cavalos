@@ -152,16 +152,24 @@
         } else {
             let voltas = Number(localStorage.getItem("qtdVoltas") || 1);
 
+            // temposVoltas[volta][cavalo] = tempo sorteado do cavalo naquela volta
+            // (a corrida e o pódio usam exatamente estes tempos)
+            let temposVoltas = [];
+
             for (let i = 0; i < nomesCavalos.length; i++) {
                 tempos[i] = 0;
             }
 
-            for (let i = 1; i <= voltas; i++) {
+            for (let v = 0; v < voltas; v++) {
+                temposVoltas.push([]);
                 for (let i = 0; i < nomesCavalos.length; i++) {
                     let tempo = Math.round((Math.random() * 2 + 7) * 10) / 10;
+                    temposVoltas[v].push(tempo);
                     tempos[i] = Math.round((tempos[i] + tempo) * 10) / 10;
                 }
             }
+
+            localStorage.setItem("temposVoltas", JSON.stringify(temposVoltas));
 
             definirVencedor();
             pagarApostas();
