@@ -15,7 +15,8 @@
   </header>
 
   <!-- ===== PÓDIO ===== -->
-  <section id="section_podio" class="podio" aria-label="Pódio da corrida">
+  <section id="section_podio" class="podio" aria-labelledby="t-podio">
+    <h2 id="t-podio" class="so-leitor">Pódio da corrida</h2>
 
     <article id="article_lugar_2" class="lugar p2">
       <div class="cavalo"><img id="img_cavalo_2" src="" alt="Cavalo em segundo lugar"></div>
@@ -119,7 +120,8 @@
             let cavalo = cavalos[i];
             let tempo = temposVoltas[volta][i];
 
-            cavalo.tempoTotal = cavalo.tempoTotal + tempo;
+            // arredonda igual à corrida (1 casa) para o pódio bater com a pista
+            cavalo.tempoTotal = Math.round((cavalo.tempoTotal + tempo) * 10) / 10;
 
             if (tempo < menorTempo) {
                 menorTempo = tempo;
